@@ -11,6 +11,8 @@
     "check": "node scripts/check-tokens.mjs && node scripts/check-contrast.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
+    "check:ownership": "node scripts/check-ownership.mjs",
+    "verify": "node scripts/verify/run.mjs",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,css,md}\""
   },
   "dependencies": {
@@ -45,8 +47,10 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
     "@tailwindcss/typography": "^0.5.20",
+    "axe-core": "4.11.4",
     "eslint": "^10.7.0",
     "eslint-config-next": "^16.2.10",
+    "playwright": "1.61.1",
     "postcss": "^8.5.24",
     "prettier": "^3.9.6",
     "tailwindcss": "^4.3.3"

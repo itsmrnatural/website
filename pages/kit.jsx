@@ -25,6 +25,7 @@ import {
   LedgerSkeleton,
   Menu,
   Meta,
+  Page,
   PageHeader,
   Section,
   Select,
@@ -126,6 +127,39 @@ function Sheet({ scope }) {
               <p className={`text-ink ${className}`}>{sample}</p>
             </div>
           ))}
+        </div>
+      </Section>
+
+      <Section title="Layout">
+        <div className="space-y-6">
+          <Block title="Page · measure">
+            <div className="rounded-control border border-rule-strong">
+              <Page width="measure">
+                <PageHeader
+                  eyebrow="Container"
+                  title="Page owns the frame"
+                  description="Pages render inside this and never set their own outer padding or max width."
+                />
+                <Ledger>
+                  <LedgerRow title="max-w-measure" description="Reading width: 65ch." />
+                  <LedgerRow
+                    title="px-4 sm:px-6"
+                    description="Side padding, shared by every page."
+                  />
+                </Ledger>
+              </Page>
+            </div>
+          </Block>
+          <Block title="Shell">
+            <p className="text-body text-ink-muted">
+              Skip link, Header, <span className="font-mono text-meta text-ink">main#main</span>,
+              Footer. Migrated pages set{" "}
+              <span className="font-mono text-meta text-ink">
+                Component.usesPageContainer = true
+              </span>{" "}
+              and render their own <span className="font-mono text-meta text-ink">Page</span>.
+            </p>
+          </Block>
         </div>
       </Section>
 

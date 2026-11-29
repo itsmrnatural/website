@@ -1,11 +1,6 @@
 {
   "note": "Legacy token violations per file. Counts may only go down. Regenerate with `pnpm check:tokens --write` after migrating a file; delete the file's entry when it reaches zero.",
   "files": {
-    "pages/_app.jsx": {
-      "coffee": 1,
-      "dark": 1,
-      "palette": 1
-    },
     "pages/_error.js": {
       "coffee": 12,
       "dark": 11,

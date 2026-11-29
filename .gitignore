@@ -111,3 +111,6 @@ dist
 
 # Redesign working artifacts
 .redesign/
+
+# Verification output (scripts/verify)
+verify-out/

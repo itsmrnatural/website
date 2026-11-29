@@ -38,6 +38,12 @@ export function ThemeProvider({ children }) {
   );
 }
 
+/**
+ * Theme contract, relied on by Giscus and the shell:
+ * `useTheme()` returns `{ theme }` where theme is "light" | "dark", plus the
+ * existing `toggleTheme()`. The provider owns persistence and the `.dark` class;
+ * consumers read `theme` and never touch `document.documentElement` themselves.
+ */
 export function useTheme() {
   const context = useContext(ThemeContext);
   if (!context) {
