@@ -41,7 +41,7 @@ export default function LanyardStatus() {
   }, [lastRefresh]);
 
   useEffect(() => {
-    fetch(`https://api.lanyard.rest/v1/users/${site.discordUserId}`)
+    fetch(`https://api.lanyard.rest/v1/users/${discordUserId}`)
       .then((res) => res.json())
       .then((data) => {
         if (data.success) {
@@ -64,7 +64,7 @@ export default function LanyardStatus() {
     localStorage.setItem("lanyard_last_refresh", now.toString());
     setCanRefresh(false);
 
-    fetch(`https://api.lanyard.rest/v1/users/${site.discordUserId}`)
+    fetch(`https://api.lanyard.rest/v1/users/${discordUserId}`)
       .then((res) => res.json())
       .then((data) => {
         if (data.success) {
