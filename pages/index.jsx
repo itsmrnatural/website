@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { ArrowUpRight } from "@phosphor-icons/react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import NowLine from "@components/NowLine";
 import Seo from "@components/Seo";
 import {
@@ -24,6 +25,22 @@ const intro =
 
 const quote =
   "Having spent the whole last year at home, I have come to realize that I may not be the introvert I thought I was. Though I might not speak much when I am with friends, I do genuinely enjoy their company and the humour they bring to my life.";
+
+/**
+ * The ledger action ("All posts →"). Section's own actionLabel link is 20px tall, under
+ * the 24px target minimum, and Section is shared, so Home draws its own at h-6.
+ */
+function SectionLink({ href, children }) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex h-6 items-center gap-1.5 font-mono text-meta text-ink-muted transition-colors duration-fast hover:text-ink"
+    >
+      <span>{children}</span>
+      <Icon as={ArrowRight} size={14} />
+    </Link>
+  );
+}
 
 // Fixed locale and zone: the label is built at build time and must match on the client.
 const dateFormat = new Intl.DateTimeFormat("en-US", {
@@ -82,7 +99,7 @@ export default function Home({ latestPost }) {
 
           <NowLine />
 
-          <Section title="Featured projects" actionLabel="All projects" actionHref="/projects">
+          <Section title="Featured projects" action={<SectionLink href="/projects">All projects</SectionLink>}>
             <Ledger>
               {featured.map((project) => (
                 <LedgerRow
@@ -98,7 +115,7 @@ export default function Home({ latestPost }) {
           </Section>
 
           {latestPost && (
-            <Section title="Latest post" actionLabel="All posts" actionHref="/blog">
+            <Section title="Latest post" action={<SectionLink href="/blog">All posts</SectionLink>}>
               <Ledger>
                 <LedgerRow
                   title={latestPost.title}
