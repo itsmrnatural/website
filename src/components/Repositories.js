@@ -1,514 +1,309 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpRight } from "@phosphor-icons/react";
 import {
-  ArrowsDownUp,
-  CalendarPlus,
-  CaretDown,
-  CaretUp,
-  Certificate,
-  Clock,
-  Funnel,
-  GitFork,
-  MagnifyingGlass,
-  Star,
-} from "@phosphor-icons/react";
-import Icon from "./ui/Icon";
+  Button,
+  Chip,
+  EmptyState,
+  ErrorState,
+  Field,
+  Icon,
+  Ledger,
+  LedgerRow,
+  LedgerSkeleton,
+  Meta,
+  Select,
+} from "./ui";
 
-/**
- * Formats a number to a human-readable string with K/M suffixes
- * @param {number} num - The number to format
- * @returns {string} The formatted number string
- */
-const formatNumber = (num) => {
-  if (num >= 1000000) {
-    return (num / 1000000).toFixed(1) + "M";
-  } else if (num >= 1000) {
-    return (num / 1000).toFixed(1) + "K";
-  } else {
-    return num.toString();
-  }
-};
+/** The search box appears only when there is enough to search (docs/redesign-plan.md, Projects). */
+const SEARCH_THRESHOLD = 12;
+const INITIAL_VISIBLE = 10;
+const SHOW_MORE_STEP = 10;
 
-/**
- * Programming language color mappings for repository badges
- */
-const languageColors = {
-  javascript: "#f1e05a",
-  typescript: "#3178c6",
-  python: "#3572A5",
-  java: "#b07219",
-  html: "#e34c26",
-  css: "#663399",
-  php: "#4F5D95",
-  ruby: "#701516",
-  go: "#00ADD8",
-  "c#": "#178600",
-  "c++": "#f34b7d",
-  c: "#555555",
-  shell: "#89e051",
-  vue: "#41b883",
-  rust: "#dea584",
-  dart: "#00B4AB",
-  kotlin: "#F18E33",
-  swift: "#ffac45",
-  react: "#61dafb",
-  angular: "#dd0031",
-  svelte: "#ff3e00",
-  lua: "#000080",
-  perl: "#0298c3",
-  elixir: "#6e4a7e",
-  scala: "#c22d40",
-  haskell: "#5e5086",
-  r: "#198CE7",
-  groovy: "#e69f56",
-  powershell: "#012456",
-  "objective-c": "#438eff",
-  clojure: "#db5855",
-  default: "#8b8b8b",
-};
-
-/**
- * Sort options for repository listings
- */
 const sortOptions = [
-  { value: "stars", label: "Most Stars" },
-  { value: "forks", label: "Most Forks" },
-  { value: "updated", label: "Recently Updated" },
-  { value: "created", label: "Newest" },
+  { value: "updated", label: "Recently updated" },
+  { value: "stars", label: "Most stars" },
+  { value: "forks", label: "Most forks" },
 ];
 
+const DAY = 86_400_000;
+
 /**
- * Repositories component for displaying GitHub repositories with filtering and sorting
- * @param {Object} props - Component props
- * @param {Array} props.repositories - List of repository objects
- * @param {number} props.startIndex - Starting index for pagination
- * @param {number} props.endIndex - Ending index for pagination
- * @param {boolean} props.isFeatured - Whether this is a featured repository section
- * @returns {JSX.Element} The repositories grid with controls
+ * "updated 3 days ago", measured from when the page was generated, not from the
+ * visitor's clock. The server HTML and the hydrated page therefore always agree.
  */
-const Repositories = ({
-  repositories,
-  startIndex,
-  endIndex,
-  isFeatured = false,
-  onFilterChange,
-}) => {
-  const [sortBy, setSortBy] = useState("stars");
-  const [filterLanguage, setFilterLanguage] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [showLanguageFilter, setShowLanguageFilter] = useState(false);
-  const [showSortOptions, setShowSortOptions] = useState(false);
-  const availableLanguages = useMemo(() => {
-    if (!repositories || repositories.length === 0) return ["all"];
-    const languages = repositories
-      .map((repo) => repo.language)
-      .filter((lang) => lang !== null && lang !== undefined);
-    return ["all", ...new Set(languages)].sort();
-  }, [repositories]);
-  const filterRef = useRef(null);
-  const sortRef = useRef(null);
-  const searchInputRef = useRef(null);
-  const didMountRef = useRef(false);
+export function updatedLabel(pushedAt, now) {
+  const then = Date.parse(pushedAt);
+  if (!pushedAt || Number.isNaN(then) || Number.isNaN(now)) return null;
 
-  // Close dropdowns when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (filterRef.current && !filterRef.current.contains(event.target)) {
-        setShowLanguageFilter(false);
-      }
-      if (sortRef.current && !sortRef.current.contains(event.target)) {
-        setShowSortOptions(false);
-      }
-    }
+  const days = Math.max(0, Math.floor((now - then) / DAY));
+  if (days < 1) return "updated today";
+  if (days === 1) return "updated yesterday";
+  if (days < 30) return `updated ${days} days ago`;
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
+  const months = Math.floor(days / 30);
+  if (months < 12) return `updated ${months} ${months === 1 ? "month" : "months"} ago`;
 
-  // Handle Ctrl+/ or Cmd+/ to focus search input
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if ((event.ctrlKey || event.metaKey) && event.key === "/") {
-        event.preventDefault();
-        searchInputRef.current?.focus();
-      }
-    };
+  const years = Math.floor(days / 365);
+  return `updated ${years} ${years === 1 ? "year" : "years"} ago`;
+}
 
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
+const plural = (count, one, many) => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 
-  // Filter and sort repositories
-  const filteredSortedRepos = repositories
-    ? [...repositories]
-        .filter((repo) => {
-          if (filterLanguage === "all") return true;
-          return repo.language?.toLowerCase() === filterLanguage.toLowerCase();
-        })
-        .filter((repo) => {
-          const query = searchQuery.trim().toLowerCase();
-          if (!query) return true;
+/** "C · 3 stars · updated 3 days ago": zero counts are left out rather than shown as 0. */
+export function repoMeta(repo, now, status) {
+  return [
+    status,
+    repo?.language,
+    repo?.stars > 0 && plural(repo.stars, "star", "stars"),
+    repo?.forks > 0 && plural(repo.forks, "fork", "forks"),
+    repo && updatedLabel(repo.pushedAt, now),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 
-          const nameMatch = repo.name?.toLowerCase().includes(query);
-          const descriptionMatch = repo.description?.toLowerCase().includes(query);
-          const topicsMatch = Array.isArray(repo.topics)
-            ? repo.topics.join(" ").toLowerCase().includes(query)
-            : false;
+const byPushed = (a, b) => (Date.parse(b.pushedAt) || 0) - (Date.parse(a.pushedAt) || 0);
 
-          return nameMatch || descriptionMatch || topicsMatch;
-        })
-        .sort((a, b) => {
-          switch (sortBy) {
-            case "stars":
-              return b.stargazers_count - a.stargazers_count;
-            case "forks":
-              return b.forks - a.forks;
-            case "updated":
-              return new Date(b.updated_at) - new Date(a.updated_at);
-            case "created":
-              return new Date(b.created_at) - new Date(a.created_at);
-            default:
-              return b.stargazers_count - a.stargazers_count;
-          }
-        })
-    : [];
+const sorters = {
+  updated: (a, b) => byPushed(a, b) || a.name.localeCompare(b.name),
+  stars: (a, b) => b.stars - a.stars || byPushed(a, b) || a.name.localeCompare(b.name),
+  forks: (a, b) => b.forks - a.forks || byPushed(a, b) || a.name.localeCompare(b.name),
+};
 
-  const filteredLength = filteredSortedRepos.length;
+/** Filter by language and search text, then sort. Pure, so it is easy to test. */
+export function selectRepos(repos, { language, query, sort }) {
+  const text = query.trim().toLowerCase();
 
-  // Surface filtered length and reset hints to parent for pagination syncing
-  useEffect(() => {
-    if (isFeatured || typeof onFilterChange !== "function") return;
+  return repos
+    .filter((repo) => !language || repo.language === language)
+    .filter((repo) => {
+      if (!text) return true;
+      return [repo.name, repo.description, repo.topics.join(" ")]
+        .filter(Boolean)
+        .some((field) => field.toLowerCase().includes(text));
+    })
+    .sort(sorters[sort] || sorters.updated);
+}
 
-    onFilterChange({
-      count: filteredLength,
-      resetPage: didMountRef.current,
-    });
-
-    if (!didMountRef.current) {
-      didMountRef.current = true;
-    }
-  }, [filteredLength, sortBy, filterLanguage, searchQuery, isFeatured, onFilterChange]);
-
-  // Get current sort option label
-  const currentSortLabel =
-    sortOptions.find((option) => option.value === sortBy)?.label || "Most Stars";
-
+/**
+ * Featured projects: two larger ledger rows. The blurb, stack and status come from
+ * src/config/featured.js; the stats are merged in from GitHub when it answered, so the
+ * rows still read properly when it did not.
+ *
+ * @param {Object} props
+ * @param {Array} props.projects - featured entries, each with `repo` (the GitHub data or null)
+ * @param {number} props.now - generation time in ms, for "updated … ago"
+ */
+export function FeaturedProjects({ projects, now }) {
   return (
-    <>
-      {/* Control Panel - Sort and Filter (hidden for featured sections) */}
-      {!isFeatured && repositories && repositories.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-start sm:items-center mb-3 gap-2">
-          {/* Search Input */}
-          <div className="flex w-full sm:flex-1" style={{ maxWidth: "32rem" }}>
-            <div className="flex w-full items-center bg-white dark:bg-neutral-800 text-coffee-900 dark:text-white border-2 border-coffee-300 dark:border-neutral-700 rounded-lg px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-coffee-400/60 dark:focus-within:ring-white/40">
-              <Icon as={MagnifyingGlass} size={14} className="mr-2 text-coffee-700 dark:text-neutral-300" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search repositories..."
-                className="w-full bg-transparent text-xs md:text-sm outline-hidden placeholder:text-coffee-600 dark:placeholder:text-neutral-400"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="ml-2 text-[11px] font-semibold text-coffee-700 dark:text-neutral-300 hover:text-coffee-900 dark:hover:text-white"
+    <ul role="list" className="divide-y divide-rule border-y border-rule">
+      {projects.map(({ name, blurb, stack, status, url, repo }) => {
+        // Empty when GitHub did not answer and no status is set: then there is no leader either.
+        const meta = repoMeta(repo, now, status);
+
+        return (
+          <li key={name} className="py-6 space-y-3">
+            <div className="flex flex-wrap sm:flex-nowrap items-baseline justify-between gap-x-3 gap-y-1">
+              <h3 className="min-w-0 text-lead font-semibold tracking-tight text-ink">
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-baseline gap-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
-                  Clear
-                </button>
-              )}
+                  <span className="break-words">{name}</span>
+                  <Icon as={ArrowUpRight} size={16} className="self-center text-ink-muted" />
+                </a>
+              </h3>
+              {meta && <span className="leader hidden sm:block" aria-hidden="true" />}
+              {meta && <Meta className="shrink-0">{meta}</Meta>}
             </div>
-          </div>
 
-          {/* Language Filter Button */}
-          <div className="flex flex-col w-full sm:w-auto relative" ref={filterRef}>
-            <button
-              onClick={() => setShowLanguageFilter(!showLanguageFilter)}
-              className="flex items-center text-xs md:text-sm bg-coffee-200 dark:bg-neutral-800/30 hover:bg-coffee-300 dark:hover:bg-neutral-800/50 text-coffee-900 dark:text-neutral-300 rounded-lg px-2.5 py-1.5 border border-coffee-300 dark:border-transparent"
-            >
-              <Icon as={Funnel} size={12} className="mr-2 text-coffee-700 dark:text-neutral-400" />
-              {filterLanguage === "all" ? "Filter by Language" : `Language: ${filterLanguage}`}
-              <Icon
-                as={showLanguageFilter ? CaretUp : CaretDown}
-                size={12}
-                className="ml-2 text-coffee-700 dark:text-neutral-400"
-              />
-            </button>
+            <p className="max-w-measure text-body text-ink">{blurb}</p>
 
-            {/* Expandable Language Filter */}
-              {showLanguageFilter && (
-              <div className="absolute top-full left-0 z-10 mt-2 p-2.5 rounded-lg bg-white dark:bg-neutral-800 border border-coffee-300 dark:border-neutral-700 w-68 max-h-64 overflow-y-auto">
-                <div className="flex flex-wrap gap-2">
-                  {availableLanguages.map((language) => (
-                    <button
-                      key={language}
-                      onClick={() => {
-                        setFilterLanguage(language);
-                        setShowLanguageFilter(false);
-                      }}
-                      className={`flex items-center px-2 py-0.5 rounded-md text-[11px] ${
-                        filterLanguage === language
-                          ? "bg-coffee-300 dark:bg-neutral-700/80 text-coffee-900 dark:text-white"
-                          : "bg-coffee-100 dark:bg-neutral-800/50 text-coffee-700 dark:text-neutral-400 hover:bg-coffee-200 dark:hover:bg-neutral-700/50 hover:text-coffee-900 dark:hover:text-neutral-200"
-                      }`}
-                    >
-                      {language !== "all" && (
-                        <span
-                          className="h-3 w-3 rounded-full mr-1.5"
-                          style={{
-                            backgroundColor:
-                              languageColors[language.toLowerCase()] || languageColors.default,
-                          }}
-                        />
-                      )}
-                      {language === "all" ? "All Languages" : language}
-                    </button>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {stack.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {stack.map((item) => (
+                    <Chip key={item}>{item}</Chip>
                   ))}
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+              {repo?.homepage && (
+                <a
+                  href={repo.homepage}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-6 items-center gap-1 font-mono text-meta text-ink-muted underline underline-offset-4 hover:text-ink"
+                >
+                  <span>Website</span>
+                  <Icon as={ArrowUpRight} size={14} />
+                </a>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
-          {/* Custom Sort Dropdown (matching filter style) */}
-          <div className="flex flex-col w-full sm:w-auto relative" ref={sortRef}>
-            <button
-              onClick={() => setShowSortOptions(!showSortOptions)}
-              className="flex items-center text-xs md:text-sm bg-coffee-200 dark:bg-neutral-800/30 hover:bg-coffee-300 dark:hover:bg-neutral-800/50 text-coffee-900 dark:text-neutral-300 rounded-lg px-2.5 py-1.5 border border-coffee-300 dark:border-transparent"
-            >
-              <Icon as={ArrowsDownUp} size={12} className="mr-2 text-coffee-700 dark:text-neutral-400" />
-              {`Sort: ${currentSortLabel}`}
-              <Icon
-                as={showSortOptions ? CaretUp : CaretDown}
-                size={12}
-                className="ml-2 text-coffee-700 dark:text-neutral-400"
-              />
-            </button>
+/**
+ * The "All Projects" index: ledger rows, language chips, sort, search (only when there are
+ * many repositories) and "Show more". Also owns the loading, error and empty states.
+ *
+ * @param {Object} props
+ * @param {Array} props.repos - trimmed repositories (see pages/api/repos.js)
+ * @param {number} props.now - generation time in ms
+ * @param {"ready"|"loading"|"error"} props.status
+ * @param {Function} props.onRetry
+ */
+export default function Repositories({ repos, now, status = "ready", onRetry }) {
+  const [sort, setSort] = useState("updated");
+  const [language, setLanguage] = useState(null);
+  const [query, setQuery] = useState("");
+  const filterKey = `${language}|${query}|${sort}`;
+  const [expanded, setExpanded] = useState({ key: filterKey, count: INITIAL_VISIBLE });
 
-            {/* Sort Options Dropdown */}
-            {showSortOptions && (
-              <div className="absolute top-full right-0 z-10 mt-2 p-1.5 rounded-lg bg-white dark:bg-neutral-800 border border-coffee-300 dark:border-neutral-700 w-52 overflow-hidden">
-                {sortOptions.map((option) => (
-                  <button
-                    key={option.value}
-                    onClick={() => {
-                      setSortBy(option.value);
-                      setShowSortOptions(false);
-                    }}
-                    className={`flex items-center px-2.5 py-1.5 w-full text-left rounded-md text-xs md:text-sm ${
-                      sortBy === option.value
-                        ? "bg-coffee-300 dark:bg-neutral-700/80 text-coffee-900 dark:text-white"
-                        : "text-coffee-700 dark:text-neutral-300 hover:bg-coffee-200 dark:hover:bg-neutral-700/50 hover:text-coffee-900 dark:hover:text-neutral-200"
-                    }`}
-                  >
-                    <Icon
-                      as={
-                        option.value === "stars"
-                          ? Star
-                          : option.value === "forks"
-                          ? GitFork
-                          : option.value === "updated"
-                          ? Clock
-                          : CalendarPlus
-                      }
-                      size={12}
-                      className={`mr-2 ${
-                        sortBy === option.value
-                          ? "text-coffee-800 dark:text-white"
-                          : "text-coffee-600 dark:text-neutral-400"
-                      }`}
-                    />
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+  const listRef = useRef(null);
+  const focusIndex = useRef(null);
+
+  const languages = useMemo(() => {
+    const counts = new Map();
+    repos.forEach((repo) => repo.language && counts.set(repo.language, (counts.get(repo.language) || 0) + 1));
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name]) => name);
+  }, [repos]);
+
+  const results = useMemo(() => selectRepos(repos, { language, query, sort }), [repos, language, query, sort]);
+
+  // "Show more" starts over whenever the filters or the sort change. Adjusting state while
+  // rendering is React's pattern for this; an effect would paint the stale list first.
+  if (expanded.key !== filterKey) {
+    setExpanded({ key: filterKey, count: INITIAL_VISIBLE });
+  }
+  const visible = expanded.key === filterKey ? expanded.count : INITIAL_VISIBLE;
+  const shown = results.slice(0, visible);
+
+  const showMore = () => {
+    focusIndex.current = shown.length; // the first row that is about to appear
+    setExpanded({ key: filterKey, count: visible + SHOW_MORE_STEP });
+  };
+
+  // Keyboard users keep their place: focus moves to the first new row.
+  useEffect(() => {
+    if (focusIndex.current === null) return;
+    listRef.current?.querySelectorAll("li a")[focusIndex.current]?.focus();
+    focusIndex.current = null;
+  }, [visible]);
+
+  const clearFilters = () => {
+    setLanguage(null);
+    setQuery("");
+  };
+
+  if (status === "loading") {
+    return <LedgerSkeleton rows={4} label="Loading repositories…" />;
+  }
+
+  if (status === "error") {
+    return (
+      <ErrorState
+        title="Failed to load repositories."
+        message="GitHub didn't answer. Please try again later."
+        onRetry={onRetry}
+      />
+    );
+  }
+
+  if (repos.length === 0) {
+    return <EmptyState title="No projects found" description="Check back later for updates" />;
+  }
+
+  const filtered = results.length !== repos.length;
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        {repos.length > SEARCH_THRESHOLD ? (
+          <Field
+            id="repo-search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onClear={() => setQuery("")}
+            placeholder="Search repositories…"
+            enableShortcut
+            className="sm:max-w-sm"
+          />
+        ) : null}
+        <Select
+          label="Sort"
+          value={sort}
+          onChange={setSort}
+          options={sortOptions}
+          className="w-full sm:ml-auto sm:w-56"
+        />
+      </div>
+
+      {languages.length > 1 && (
+        <div role="group" aria-label="Filter by language" className="flex flex-wrap gap-2">
+          <Chip active={language === null} onClick={() => setLanguage(null)}>
+            All
+          </Chip>
+          {languages.map((name) => (
+            <Chip key={name} active={language === name} onClick={() => setLanguage(language === name ? null : name)}>
+              {name}
+            </Chip>
+          ))}
         </div>
       )}
 
-      {/* Repository Grid */}
-      <div
-        className={`grid gap-4 w-full ${
-          isFeatured ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-        }`}
-      >
-        {repositories ? (
-          filteredSortedRepos.length > 0 ? (
-            filteredSortedRepos.slice(startIndex, endIndex).map((repo, index) => {
-              // Get language color or use default
-              const langLower = repo.language ? repo.language.toLowerCase() : "default";
-              const langColor = languageColors[langLower] || languageColors.default;
+      {results.length === 0 ? (
+        <EmptyState
+          title="No matching repositories"
+          description="Nothing matches those filters. Try a different language or clear the search."
+          actionLabel="Clear filters"
+          onAction={clearFilters}
+        />
+      ) : (
+        <>
+          <Meta>
+            {plural(results.length, "repository", "repositories")}
+            {filtered && ` of ${repos.length}`}
+          </Meta>
 
-              return (
-                <a
-                  key={index}
-                  href={`https://github.com/${repo.owner.login}/${repo.name}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex flex-col bg-white dark:bg-neutral-900/50 rounded-lg border-2 border-coffee-300/60 dark:border-neutral-700/60 hover:border-coffee-500 dark:hover:border-neutral-600 transition-colors overflow-hidden shadow"
-                >
+          <div ref={listRef}>
+            <Ledger>
+              {shown.map((repo) => {
+                const tags = [...(repo.isContributor ? ["contributor"] : []), ...repo.topics.slice(0, 4)];
+                return (
+                  <LedgerRow
+                    key={repo.name}
+                    title={repo.name}
+                    href={repo.url}
+                    external
+                    meta={repoMeta(repo, now)}
+                    description={repo.description || undefined}
+                    tags={tags}
+                  />
+                );
+              })}
+            </Ledger>
+          </div>
 
-                  {/* Card content */}
-                  <div className="relative flex flex-col h-full p-3.5">
-                    {/* Header section */}
-                    <div className="flex items-start justify-between gap-2.5 mb-2">
-                      <div className="flex-1 min-w-0">
-                        {/* Repository name */}
-                        <div className="flex items-center gap-1.5 mb-1">
-                          <h3 className="text-sm md:text-base font-bold text-coffee-900 dark:text-white truncate">
-                            {repo.name}
-                          </h3>
-                          {repo.isContributor && (
-                            <span className="flex-shrink-0 text-[9px] px-1.5 py-0.5 bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300 rounded-full font-bold border border-blue-300 dark:border-blue-500/30">
-                              CONTRIB
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Badges container */}
-                      <div className="flex-shrink-0 flex flex-col items-end gap-1">
-                        {/* Language badge */}
-                        {repo.language && (
-                          <div
-                            className="flex items-center gap-1 px-1.5 py-0.5 rounded-md"
-                            style={{ backgroundColor: langColor + "30" }}
-                          >
-                            <span
-                              className="h-1.5 w-1.5 rounded-full"
-                              style={{ backgroundColor: langColor }}
-                            />
-                            <span className="text-[10px] text-coffee-900 dark:text-neutral-200 font-semibold">
-                              {repo.language}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Description */}
-                    <div className="flex-grow mb-2.5">
-                      <p className="text-xs md:text-sm text-coffee-700 dark:text-neutral-300 line-clamp-2 leading-relaxed">
-                        {repo.description || "No description provided"}
-                      </p>
-                    </div>
-
-                    {/* Stats footer */}
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t-2 border-coffee-200/60 dark:border-neutral-800/60">
-                      {/* Left side - Stars and Forks */}
-                      <div className="flex items-center gap-1.5">
-                        <div className="flex items-center gap-1 bg-yellow-100/80 dark:bg-yellow-500/15 px-1.5 py-0.5 rounded-md">
-                          <Icon as={Star} size={11} weight="fill" className="text-yellow-600 dark:text-yellow-400" />
-                          <span className="text-[11px] font-bold text-coffee-900 dark:text-neutral-200">
-                            {formatNumber(repo.stargazers_count)}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-1 bg-coffee-200/80 dark:bg-neutral-800/80 px-1.5 py-0.5 rounded-md">
-                          <Icon as={GitFork} size={11} className="text-coffee-800 dark:text-neutral-300" />
-                          <span className="text-[11px] font-bold text-coffee-900 dark:text-neutral-200">
-                            {formatNumber(repo.forks)}
-                          </span>
-                        </div>
-
-                        {/* License badge (featured only) */}
-                        {isFeatured && repo.license && (
-                          <div className="flex items-center gap-1 bg-green-100/80 dark:bg-green-500/15 px-1.5 py-0.5 rounded-md">
-                            <Icon as={Certificate} size={11} className="text-green-700 dark:text-green-400" />
-                            <span className="text-[11px] font-bold text-coffee-900 dark:text-neutral-200">
-                              {repo.license.spdx_id || repo.license.key.toUpperCase()}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Right side - Updated date */}
-                      <div className="flex items-center gap-1 text-[11px] text-coffee-600 dark:text-neutral-400 font-medium">
-                        <Icon as={Clock} size={10} />
-                        <span className="whitespace-nowrap">
-                          {new Date(repo.updated_at).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            year: "2-digit",
-                          })}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </a>
-              );
-            })
-          ) : (
-            // No repositories match filter
-            <div className="col-span-full flex flex-col items-center justify-center py-10 px-5 bg-coffee-100/40 dark:bg-neutral-800/30 rounded-lg border border-coffee-300/50 dark:border-neutral-700/50">
-              <Icon as={Funnel} size={36} className="text-coffee-400 dark:text-neutral-500 mb-3" />
-              <h3 className="text-lg font-bold text-coffee-900 dark:text-neutral-200 mb-2">
-                No matching repositories
-              </h3>
-              <p className="text-xs md:text-sm text-coffee-700 dark:text-neutral-400 text-center mb-4">
-                No repositories found matching your filters.
-              </p>
-              {(filterLanguage !== "all" || searchQuery) && (
-                <div className="flex flex-wrap justify-center gap-2">
-                  {filterLanguage !== "all" && (
-                    <button
-                      onClick={() => setFilterLanguage("all")}
-                      className="px-3 py-1.5 bg-coffee-500 hover:bg-coffee-600 dark:bg-neutral-700 dark:hover:bg-neutral-600 text-white rounded-lg text-[11px] font-medium"
-                    >
-                      Clear Language
-                    </button>
-                  )}
-                  {searchQuery && (
-                    <button
-                      onClick={() => setSearchQuery("")}
-                        className="px-3 py-1.5 bg-coffee-200 hover:bg-coffee-300 dark:bg-neutral-800/70 dark:hover:bg-neutral-700/70 text-coffee-900 dark:text-neutral-200 rounded-lg text-[11px] font-medium"
-                    >
-                      Reset Search
-                    </button>
-                  )}
-                </div>
+          {results.length > INITIAL_VISIBLE && (
+            <div className="flex flex-wrap items-center gap-4">
+              {shown.length < results.length && (
+                <Button variant="secondary" onClick={showMore}>
+                  Show more
+                </Button>
               )}
+              <Meta role="status">
+                Showing {shown.length} of {results.length}
+              </Meta>
             </div>
-          )
-        ) : (
-          // Skeleton loading
-          Array.from({ length: 6 }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-white dark:bg-neutral-900/50 p-3.5 rounded-lg border-2 border-coffee-300/40 dark:border-neutral-700/40 flex flex-col"
-            >
-              {/* Header skeleton */}
-              <div className="flex items-start justify-between gap-2.5 mb-2">
-                <div className="flex-1">
-                  <div className="bg-coffee-200 dark:bg-neutral-800 h-4 w-3/4 rounded-md mb-1" />
-                  <div className="bg-coffee-100 dark:bg-neutral-800/60 h-2.5 w-1/2 rounded-md" />
-                </div>
-                <div className="bg-coffee-200 dark:bg-neutral-800 h-6 w-16 rounded-lg" />
-              </div>
-
-              {/* Description skeleton */}
-              <div className="flex-grow mb-2.5">
-                <div className="bg-coffee-100 dark:bg-neutral-800/60 h-3.5 w-full rounded-md mb-1.5" />
-                <div className="bg-coffee-100 dark:bg-neutral-800/60 h-3.5 w-4/5 rounded-md" />
-              </div>
-
-              {/* Footer skeleton */}
-              <div className="flex items-center justify-between pt-2 border-t-2 border-coffee-200/40 dark:border-neutral-800/40">
-                <div className="flex items-center gap-1.5">
-                  <div className="bg-coffee-200 dark:bg-neutral-800 h-5 w-10 rounded-md" />
-                  <div className="bg-coffee-200 dark:bg-neutral-800 h-5 w-10 rounded-md" />
-                </div>
-                <div className="bg-coffee-100 dark:bg-neutral-800/60 h-3 w-16 rounded-md" />
-              </div>
-            </div>
-          ))
-        )}
-      </div>
-    </>
+          )}
+        </>
+      )}
+    </div>
   );
-};
-
-export default Repositories;
+}

@@ -27,11 +27,6 @@
       "palette": 46,
       "text-size": 2
     },
-    "pages/projects.jsx": {
-      "coffee": 10,
-      "dark": 13,
-      "palette": 3
-    },
     "src/components/BlogCard.js": {
       "coffee": 8,
       "dark": 9,
@@ -60,17 +55,6 @@
       "dark": 18,
       "hex": 4,
       "radius": 1
-    },
-    "src/components/Pagination.js": {
-      "coffee": 11,
-      "dark": 11
-    },
-    "src/components/Repositories.js": {
-      "coffee": 66,
-      "dark": 78,
-      "hex": 32,
-      "palette": 62,
-      "text-size": 10
     },
     "src/components/ScrollIndicator.js": {
       "coffee": 6,

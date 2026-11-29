@@ -1,68 +1,99 @@
-const GITHUB_API_TOKEN = process.env.GITHUB_API_TOKEN;
-const GITHUB_USERNAME = "itsmrnatural";
+import { site } from "@config/site";
+
+const GITHUB_API = "https://api.github.com";
 const EXCLUDED_ORGS = ["pypke"];
+const TIMEOUT_MS = 8000;
+
+/** Request headers. The token is optional: a missing one must not send "Bearer undefined" (GitHub answers 401). */
+function githubHeaders() {
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  if (process.env.GITHUB_API_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_API_TOKEN}`;
+  }
+  return headers;
+}
+
+async function fetchRepos(url) {
+  const response = await fetch(url, {
+    headers: githubHeaders(),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!response.ok) {
+    throw new Error(`GitHub API returned ${response.status} for ${new URL(url).pathname}`);
+  }
+  return response.json();
+}
+
+/** A homepage is free text on GitHub. Only an http(s) URL is safe to put in an href. */
+const safeHomepage = (value) => (/^https?:\/\//i.test(value || "") ? value : null);
+
+/** Keeps only the fields the site renders (no undefined: getStaticProps must serialise it). */
+function toRepo(raw) {
+  return {
+    name: raw.name,
+    description: raw.description || null,
+    language: raw.language || null,
+    stars: raw.stargazers_count ?? 0,
+    forks: raw.forks_count ?? 0,
+    pushedAt: raw.pushed_at || null,
+    url: raw.html_url,
+    homepage: safeHomepage(raw.homepage),
+    topics: Array.isArray(raw.topics) ? raw.topics : [],
+    isContributor: raw.owner.login.toLowerCase() !== site.githubUsername.toLowerCase(),
+  };
+}
 
 /**
- * API handler to fetch GitHub repositories including those where user is a contributor
- * @param {Object} req - The HTTP request object
- * @param {Object} res - The HTTP response object
- * @returns {Promise<void>} Sends repository data or error response
+ * Public repositories of the site owner, plus those they collaborate on, trimmed to what
+ * the Projects page uses. Shared by getStaticProps (pages/projects.jsx) and the handler
+ * below, which the page calls only for its "Retry" button.
+ *
+ * Throws when GitHub cannot be reached; the callers decide what to do about that.
  */
-const handler = async (req, res) => {
+export async function getRepositories() {
+  let raw = null;
+
+  // With a token, /user/repos also lists repositories the owner collaborates on.
+  if (process.env.GITHUB_API_TOKEN) {
+    try {
+      raw = await fetchRepos(
+        `${GITHUB_API}/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator`
+      );
+    } catch (error) {
+      console.warn(`${error.message}; falling back to the public endpoint`);
+    }
+  }
+
+  if (!raw) {
+    raw = await fetchRepos(`${GITHUB_API}/users/${site.githubUsername}/repos?per_page=100&sort=pushed`);
+  }
+
+  return raw
+    .filter((repo) => !repo.private && !EXCLUDED_ORGS.includes(repo.owner.login.toLowerCase()))
+    .map(toRepo);
+}
+
+/**
+ * GET /api/repos → { repos, generatedAt }. Cached at the edge for an hour so the token is
+ * not spent per visitor; the page itself no longer polls it.
+ */
+export default async function handler(req, res) {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.setHeader("Allow", "GET, HEAD");
+    res.status(405).json({ error: "Method not allowed" });
+    return;
+  }
+
   try {
-    // First, try to fetch all repos including contributed ones using authenticated endpoint
-    const allReposResponse = await fetch(
-      `https://api.github.com/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator`,
-      {
-        headers: {
-          Authorization: `Bearer ${GITHUB_API_TOKEN}`,
-          "Content-Type": "application/json",
-        },
-      }
-    );
-
-    if (allReposResponse.ok) {
-      const allRepos = await allReposResponse.json();
-
-      // Filter out private repos and mark contributor repos
-      const reposWithContributorFlag = allRepos
-        .filter((repo) => !repo.private && !EXCLUDED_ORGS.includes(repo.owner.login.toLowerCase()))
-        .map((repo) => {
-          if (repo.owner.login.toLowerCase() !== GITHUB_USERNAME.toLowerCase()) {
-            repo.isContributor = true;
-          }
-          return repo;
-        });
-
-      res.send(reposWithContributorFlag);
-      return;
-    }
-
-    // If authenticated endpoint fails, fall back to public endpoint
-    console.warn(
-      `Authenticated endpoint failed with ${allReposResponse.status}, falling back to public repos`
-    );
-
-    const publicReposResponse = await fetch(
-      `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`,
-      {
-        headers: {
-          Authorization: `Bearer ${GITHUB_API_TOKEN}`,
-          "Content-Type": "application/json",
-        },
-      }
-    );
-
-    if (!publicReposResponse.ok) {
-      throw new Error(`GitHub API returned ${publicReposResponse.status} status code`);
-    }
-
-    const repositories = await publicReposResponse.json();
-    res.send(repositories.filter((repo) => !repo.private && !EXCLUDED_ORGS.includes(repo.owner.login.toLowerCase())));
+    const repos = await getRepositories();
+    res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+    res.status(200).json({ repos, generatedAt: new Date().toISOString() });
   } catch (error) {
     console.error("Error fetching repositories:", error);
-    res.status(500).send("Internal Server Error");
+    res.setHeader("Cache-Control", "no-store");
+    res.status(502).json({ error: "Could not reach GitHub" });
   }
-};
-
-export default handler;
+}
