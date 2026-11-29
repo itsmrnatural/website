@@ -27,12 +27,6 @@
       "palette": 46,
       "text-size": 2
     },
-    "pages/index.jsx": {
-      "coffee": 49,
-      "dark": 35,
-      "palette": 8,
-      "radius": 1
-    },
     "pages/projects.jsx": {
       "coffee": 10,
       "dark": 13,

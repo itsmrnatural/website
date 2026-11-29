@@ -27,6 +27,7 @@ import {
   Meta,
   Page,
   PageHeader,
+  Reveal,
   Section,
   Select,
   Skeleton,
@@ -149,6 +150,14 @@ function Sheet({ scope }) {
                 </Ledger>
               </Page>
             </div>
+          </Block>
+          <Block title="Reveal">
+            <Reveal>
+              <p className="text-body text-ink-muted">
+                One entry reveal per page: opacity and 8px over 240ms, CSS only. Wrap a page's{" "}
+                <span className="font-mono text-meta text-ink">Page</span> in it once.
+              </p>
+            </Reveal>
           </Block>
           <Block title="Shell">
             <p className="text-body text-ink-muted">
