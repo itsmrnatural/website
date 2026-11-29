@@ -1,4 +1,4 @@
-# Website Redesign Plan: Personality Without the Slop
+# Website Redesign Plan: Personality Without the Clichés
 
 For itsmrnatural/website · Next.js Pages Router, Tailwind v4, Framer Motion · Nov 28, 2026
 
@@ -33,7 +33,7 @@ Five moves:
    leaders, and a live "Now" line.
 4. Recompose Home, Projects, Blog, About around those moves; keep every route, nav label and
    the copy voice.
-5. Prove it with a blink test, a slop-score pass on screenshots, and an accessibility sweep.
+5. Prove it with a blink test, a design-review pass on screenshots, and an accessibility sweep.
 
 **Design read:** developer portfolio and blog for recruiters, peers and fellow students, in a
 minimal, editorial-technical language, built on native Tailwind v4 tokens, Headless UI and
@@ -55,7 +55,7 @@ density 4**. More asymmetry, less motion (and purposeful), denser lists.
 - Footnotes and chatty asides in the quicksort post. The writing wants margin notes.
 - Coffee as a wink, not a theme.
 
-### Retire: slop tells
+### Retire: generic tells
 
 - Cream/brown palette (#faf8f5 page, #f5f0e8 cards) — the most common "warm craft" look.
   Dark mode is pure #000 with white/5 overlays; tooltips #040404.
@@ -339,13 +339,13 @@ emoji/illustration, fix the Link, offer real exits to Home, Projects and Blog.
 
 ### Phase 4: polish and proof (1 day)
 
-- Accessibility sweep, performance pass, final screenshots, slop review, remove anything that
+- Accessibility sweep, performance pass, final screenshots, design review, remove anything that
   failed review. Tag a release first so you can roll back.
 
 ## How we will know it worked
 
 - **Blink test:** cover the name. Could this page belong to any other developer? If yes, not done.
-- **Slop review:** run `ui-slop-score` on final screenshots (both modes, three widths). Aim for
+- **Design review:** check the final screenshots (both modes, three widths). Aim for
   0–29, but act on findings rather than the number.
 - **Accessibility:** keyboard-only run of every page, visible focus, AA contrast everywhere,
   reduced motion honored, accessible name on every control.
@@ -403,7 +403,7 @@ emoji/illustration, fix the Link, offer real exits to Home, Projects and Blog.
     `main` only, since no pull-request workflow exists.
 - [ ] Phase 2 — header, footer, Now line, route bar
 - [ ] Phase 3 — Home, Projects, About, Blog index, Blog post, errors
-- [ ] Phase 4 — a11y, perf, screenshots, slop review
+- [ ] Phase 4 — a11y, perf, screenshots, design review
 
 ### Working notes
 

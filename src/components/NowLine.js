@@ -1,5 +1,5 @@
 /**
- * The Now line. Agent A replaces the placeholder with the live Lanyard state.
+ * The Now line. Displays live presence, or a placeholder when status is unavailable.
  * Takes no props and must not shift layout while it loads.
  */
 export default function NowLine() {
