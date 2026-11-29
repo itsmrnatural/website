@@ -1,4 +1,3 @@
-import Head from "next/head";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote";
 import { serialize } from "next-mdx-remote/serialize";
@@ -10,7 +9,10 @@ import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import Giscus from "@giscus/react";
 import { useTheme } from "@lib/ThemeContext";
 import CodeBlock from "@components/CodeBlock";
+import Seo from "@components/Seo";
 import { useEffect, useState } from "react";
+import { ListBullets } from "@phosphor-icons/react";
+import Icon from "@components/ui/Icon";
 
 // MDX Components
 const components = {
@@ -93,10 +95,12 @@ export default function BlogPost({ post, mdxSource, headings }) {
 
   return (
     <>
-      <Head>
-        <title>{post.title} • Mr. Natural</title>
-        <meta name="description" content={post.preview} />
-      </Head>
+      <Seo
+        title={post.title}
+        description={post.preview}
+        path={`/blog/${post.slug}`}
+        type="article"
+      />
       <div className="py-20 px-5">
         <div className="max-w-7xl mx-auto flex gap-8">
           {/* Left spacer */}
@@ -184,7 +188,7 @@ export default function BlogPost({ post, mdxSource, headings }) {
               </header>
 
               {/* MDX Content */}
-              <div className="prose prose-coffee dark:prose-dark max-w-none mb-12 prose-compact">
+              <div className="prose max-w-none mb-12 prose-compact">
                 <MDXRemote {...mdxSource} components={components} />
               </div>
             </article>
@@ -217,7 +221,7 @@ export default function BlogPost({ post, mdxSource, headings }) {
               <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto scrollbar-thin">
                 <nav className="bg-coffee-50/80 dark:bg-white/[0.03] backdrop-blur-sm rounded-lg p-3.5 border border-coffee-200 dark:border-white/10">
                   <h3 className="text-[0.7rem] font-subheading font-semibold text-coffee-600 dark:text-white/60 uppercase tracking-wider mb-2.5 pb-2 border-b border-coffee-200 dark:border-white/10 flex items-center gap-1.5">
-                    <i className="fas fa-list-ul text-coffee-400 dark:text-white/40 text-[0.65rem]"></i>
+                    <Icon as={ListBullets} size={11} className="text-coffee-400 dark:text-white/40" />
                     On This Page
                   </h3>
                   <ul className="space-y-0.5 toc-list">

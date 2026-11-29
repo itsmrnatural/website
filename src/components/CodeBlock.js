@@ -1,6 +1,30 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import hljs from "highlight.js/lib/common";
+import {
+  CaretDown,
+  CaretUp,
+  Check,
+  Clipboard,
+  Code,
+  Cube,
+  FileC,
+  FileCpp,
+  FileCSharp,
+  FileCss,
+  FileHtml,
+  FileJs,
+  FileJsx,
+  FileMd,
+  FilePy,
+  FileRs,
+  FileSql,
+  FileTs,
+  FileTsx,
+  GitBranch,
+  Terminal,
+} from "@phosphor-icons/react";
+import Icon from "./ui/Icon";
 
 const extractCodeContent = (node) => {
   if (typeof node === "string") {
@@ -84,29 +108,34 @@ const languageDisplayNames = {
   regex: "Regex",
 };
 
-// Language icons (using Font Awesome where available)
+// Language glyphs. Phosphor has file-type icons rather than brand marks, so languages
+// without one fall back to the generic code glyph.
 const languageIcons = {
-  javascript: "fab fa-js",
-  js: "fab fa-js",
-  typescript: "fab fa-js",
-  ts: "fab fa-js",
-  python: "fab fa-python",
-  py: "fab fa-python",
-  java: "fab fa-java",
-  php: "fab fa-php",
-  html: "fab fa-html5",
-  css: "fab fa-css3-alt",
-  sass: "fab fa-sass",
-  scss: "fab fa-sass",
-  rust: "fab fa-rust",
-  go: "fab fa-golang",
-  swift: "fab fa-swift",
-  r: "fab fa-r-project",
-  markdown: "fab fa-markdown",
-  md: "fab fa-markdown",
-  git: "fab fa-git-alt",
-  dockerfile: "fab fa-docker",
-  default: "fas fa-code",
+  javascript: FileJs,
+  js: FileJs,
+  jsx: FileJsx,
+  typescript: FileTs,
+  ts: FileTs,
+  tsx: FileTsx,
+  python: FilePy,
+  py: FilePy,
+  html: FileHtml,
+  css: FileCss,
+  sass: FileCss,
+  scss: FileCss,
+  rust: FileRs,
+  c: FileC,
+  cpp: FileCpp,
+  csharp: FileCSharp,
+  sql: FileSql,
+  markdown: FileMd,
+  md: FileMd,
+  git: GitBranch,
+  bash: Terminal,
+  sh: Terminal,
+  shell: Terminal,
+  dockerfile: Cube,
+  default: Code,
 };
 
 /**
@@ -180,7 +209,7 @@ export default function CodeBlock({ children, className, ...props }) {
           <div className="flex items-center gap-2">
             {/* Language label */}
             <div className="flex items-center gap-2 text-xs font-medium text-white/50">
-              <i className={`${languageIcon} text-white/40`}></i>
+              <Icon as={languageIcon} size={14} className="text-white/40" />
               <span>{displayLanguage}</span>
             </div>
           </div>
@@ -197,7 +226,7 @@ export default function CodeBlock({ children, className, ...props }) {
             }`}
             aria-label="Copy code"
           >
-            <i className={`fas ${copied ? "fa-check" : "fa-clipboard"} text-[10px]`}></i>
+            <Icon as={copied ? Check : Clipboard} size={12} />
             <span>{copied ? "Copied!" : "Copy"}</span>
           </motion.button>
         </div>
@@ -262,7 +291,7 @@ export default function CodeBlock({ children, className, ...props }) {
           onClick={() => setIsCollapsed(!isCollapsed)}
           className="w-full py-2 mt-0 bg-[#21252b] dark:bg-[#16161e] hover:bg-[#282c34] dark:hover:bg-[#1a1b26] text-white/50 hover:text-white/70 text-xs font-medium rounded-b-lg border border-t-0 border-coffee-300/20 dark:border-white/10 transition-all flex items-center justify-center gap-2"
         >
-          <i className={`fas ${isCollapsed ? "fa-chevron-down" : "fa-chevron-up"} text-[10px]`}></i>
+          <Icon as={isCollapsed ? CaretDown : CaretUp} size={12} />
           {isCollapsed ? `Show all ${lineCount} lines` : "Collapse"}
         </motion.button>
       )}

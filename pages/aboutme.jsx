@@ -1,7 +1,8 @@
-import Head from "next/head";
 import { motion } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
-import CustomCursor from "@components/CustomCursor";
+import { FilePdf, User } from "@phosphor-icons/react";
+import Seo from "@components/Seo";
+import Icon from "@components/ui/Icon";
 
 /**
  * About Me page
@@ -32,11 +33,7 @@ export default function AboutMe() {
 
   return (
     <>
-      <CustomCursor />
-      <Head>
-        <title>Mr. Natural • About</title>
-        <meta name="description" content="About me" />
-      </Head>
+      <Seo title="About" description="About me" />
 
       <div ref={containerRef} className="py-8 max-w-6xl mx-auto px-5">
         {/* Header with parallax effect */}
@@ -92,7 +89,7 @@ export default function AboutMe() {
                     }}
                     className="w-full h-full flex items-center justify-center text-white/30 text-6xl"
                   >
-                    <i className="fas fa-user"></i>
+                    <Icon as={User} size={60} weight="fill" />
                   </motion.div>
 
                   {/* Tape effect on top */}
@@ -118,7 +115,7 @@ export default function AboutMe() {
                 disabled
                 className="w-64 flex items-center justify-center gap-2 px-6 py-3 bg-coffee-200 dark:bg-neutral-800/50 text-coffee-500 dark:text-gray-500 rounded-lg font-medium cursor-not-allowed border border-coffee-300 dark:border-neutral-700"
               >
-                <i className="fas fa-file-pdf"></i>
+                <Icon as={FilePdf} size={18} />
                 Download Resume
               </motion.button>
             </motion.div>

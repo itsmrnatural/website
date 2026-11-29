@@ -1,0 +1,37 @@
+import Link from "next/link";
+import { ArrowRight } from "@phosphor-icons/react";
+import Icon from "./Icon";
+
+export default function Section({
+  id,
+  title,
+  actionLabel,
+  actionHref,
+  action,
+  className = "",
+  children,
+}) {
+  return (
+    <section id={id} className={`space-y-5 ${className}`.trim()}>
+      {(title || actionLabel || action) && (
+        <div className="flex items-baseline justify-between gap-4 border-b border-rule pb-3">
+          {title && (
+            <h2 className="text-h2 font-semibold tracking-tight text-ink">{title}</h2>
+          )}
+          {action ? (
+            action
+          ) : actionHref && actionLabel ? (
+            <Link
+              href={actionHref}
+              className="inline-flex items-center gap-1.5 font-mono text-meta text-ink-muted hover:text-ink transition-colors duration-fast"
+            >
+              <span>{actionLabel}</span>
+              <Icon as={ArrowRight} size={14} />
+            </Link>
+          ) : null}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}

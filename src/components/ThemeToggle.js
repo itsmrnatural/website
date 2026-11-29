@@ -1,99 +1,74 @@
 import { useTheme } from "@lib/ThemeContext";
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Moon, Sun } from "@phosphor-icons/react";
 
 /**
  * Theme toggle button component
- * Shows coffee cup icon for light theme and moon icon for dark theme
+ * Shows a sun while dark mode is active and a moon while light mode is active.
  * @returns {JSX.Element} Theme toggle button
  */
 export default function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
   const [showToast, setShowToast] = useState(false);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const themeSwitchTimerRef = useRef(null);
+  const toastTimerRef = useRef(null);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     return () => {
-      if (themeSwitchTimerRef.current) {
-        clearTimeout(themeSwitchTimerRef.current);
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
       }
     };
   }, []);
 
   const handleToggle = () => {
-    if (isTransitioning) {
-      return;
-    }
+    const goingDark = theme !== "dark";
+    toggleTheme();
 
-    const wasDark = theme === "dark";
-
-    if (wasDark) {
-      setIsTransitioning(true);
-      themeSwitchTimerRef.current = setTimeout(() => {
-        toggleTheme();
-        setIsTransitioning(false);
-      }, 140);
-    } else {
-      toggleTheme();
-    }
-
-    // Show toast when switching to dark mode
-    if (!wasDark) {
+    if (goingDark) {
       setShowToast(true);
-      setTimeout(() => setShowToast(false), 2000);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = setTimeout(() => setShowToast(false), 2000);
     }
   };
 
   return (
     <div className="relative">
       <button
+        type="button"
         onClick={handleToggle}
-        disabled={isTransitioning}
-        className="w-10 h-10 rounded-lg bg-coffee-200 dark:bg-coffee-800 hover:bg-coffee-300 dark:hover:bg-coffee-700 flex items-center justify-center transition-colors duration-200 disabled:opacity-70 disabled:cursor-wait"
-        aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-        title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+        className="w-10 h-10 rounded-lg bg-coffee-200 dark:bg-coffee-800 hover:bg-coffee-300 dark:hover:bg-coffee-700 flex items-center justify-center transition-colors duration-200"
+        aria-label="Toggle color theme"
+        title="Toggle color theme"
       >
-        {theme === "light" ? (
-          <span className="text-2xl" role="img" aria-label="Coffee cup">
-            ☕
-          </span>
-        ) : (
-          <span className="text-2xl" role="img" aria-label="Moon">
-            🌙
-          </span>
-        )}
+        {/* Both icons render; CSS follows the .dark class set before paint */}
+        <Sun
+          size={18}
+          weight="regular"
+          aria-hidden="true"
+          className="hidden dark:block"
+        />
+        <Moon
+          size={18}
+          weight="regular"
+          aria-hidden="true"
+          className="block dark:hidden"
+        />
       </button>
 
-      {/* Cheers! Toast - positioned next to toggle */}
+      {/* Cheers! toast - shown when switching to dark mode */}
       <AnimatePresence>
         {showToast && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={{
-              type: "spring",
-              stiffness: 500,
-              damping: 30,
-            }}
-            className="absolute left-full ml-3 top-1/2 -translate-y-1/2 z-50 px-4 py-2 bg-gradient-to-r from-coffee-700 to-coffee-800 text-white rounded-xl shadow-2xl border border-coffee-600 whitespace-nowrap"
-            style={{
-              boxShadow: "0 10px 40px rgba(101, 67, 33, 0.4), 0 0 20px rgba(200, 150, 100, 0.3)",
-            }}
+            role="status"
+            initial={reduceMotion ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.16 }}
+            className="absolute right-0 top-full mt-2 z-50 px-3 py-1.5 bg-coffee-800 text-coffee-50 text-sm rounded-md border border-coffee-700 whitespace-nowrap"
           >
-            <div className="flex items-center gap-2">
-              <motion.span
-                animate={{
-                  rotate: [0, -15, 15, -10, 0],
-                }}
-                transition={{ duration: 0.6 }}
-                className="text-xl"
-              >
-                ☕
-              </motion.span>
-              <span className="font-bold text-base tracking-wide">Cheers!</span>
-            </div>
+            Cheers!
           </motion.div>
         )}
       </AnimatePresence>

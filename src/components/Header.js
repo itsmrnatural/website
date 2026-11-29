@@ -1,48 +1,45 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useState, useEffect, useRef } from "react";
+import {
+  DiscordLogo,
+  GithubLogo,
+  House,
+  LinkedinLogo,
+  TreeStructure,
+  User,
+  Chalkboard,
+} from "@phosphor-icons/react";
+import { site } from "../config/site";
 import ThemeToggle from "./ThemeToggle";
-import Tippy from "@tippyjs/react";
-import "tippy.js/dist/tippy.css";
+import Icon from "./ui/Icon";
+import LastFm from "./ui/icons/LastFm";
 
 /**
- * Social media links configuration
+ * Header social links. Order is the visual order; hrefs and labels come from site config.
  */
-const socialLinks = [
-  { icon: "fab fa-linkedin", link: "https://linkedin.com/in/imdhananjay", label: "LinkedIn" },
-  { icon: "fab fa-github", link: "https://github.com/itsmrnatural", label: "Github" },
-  {
-    icon: "fab fa-discord",
-    link: "https://discord.com/users/624572769484668938",
-    label: "Discord",
-  },
-  { icon: "fab fa-lastfm", link: "https://last.fm/user/itsmrnatural", label: "Last.fm" },
-];
+const headerSocialIds = ["linkedin", "github", "discord", "lastfm"];
+const socialIcons = {
+  linkedin: LinkedinLogo,
+  github: GithubLogo,
+  discord: DiscordLogo,
+  lastfm: LastFm,
+};
+const socialLinks = headerSocialIds
+  .map((id) => site.socials.find((social) => social.id === id))
+  .filter(Boolean)
+  .map((social) => ({ ...social, icon: socialIcons[social.id] }));
 
 /**
- * Navigation menu items configuration
+ * Navigation items: labels and routes come from site config, icons are local.
  */
-const navItems = [
-  { icon: "fal fa-home", active: "fa fa-home", label: "Home", href: "/" },
-  {
-    icon: "fal fa-project-diagram",
-    active: "fa fa-project-diagram",
-    label: "Projects",
-    href: "/projects",
-  },
-  {
-    icon: "fal fa-user",
-    active: "fa fa-user",
-    label: "About Me",
-    href: "/aboutme",
-  },
-  {
-    icon: "fal fa-chalkboard",
-    active: "fa fa-chalkboard",
-    label: "Blog",
-    href: "/blog",
-  },
-];
+const navIcons = {
+  "/": House,
+  "/projects": TreeStructure,
+  "/aboutme": User,
+  "/blog": Chalkboard,
+};
+const navItems = site.nav.map((item) => ({ ...item, icon: navIcons[item.href] }));
 
 /**
  * Header component with navigation and social links
@@ -131,10 +128,11 @@ const Header = () => {
               collapsed ? "space-x-1" : "space-x-1"
             }`}
           >
-            {navItems.map(({ label, href, icon, active }) => (
+            {navItems.map(({ label, href, icon }) => (
               <Link
                 key={label}
                 href={href}
+                aria-current={isActive(href) ? "page" : undefined}
                 className={`flex items-center justify-center transition-all duration-500 text-sm rounded-lg border ${
                   collapsed ? "w-11 h-11 p-0" : "px-3 py-2"
                 } ${
@@ -143,10 +141,11 @@ const Header = () => {
                     : "text-coffee-700 dark:text-neutral-400 hover:text-coffee-900 dark:hover:text-white hover:bg-coffee-200 dark:hover:bg-neutral-800/40 border-coffee-200 dark:border-neutral-800/50 hover:border-coffee-300 dark:hover:border-neutral-700"
                 }`}
               >
-                <i
-                  className={`${isActive(href) ? active : icon} ${collapsed ? "text-lg" : "text-base"} ${
-                    collapsed ? "" : "mr-2"
-                  }`}
+                <Icon
+                  as={icon}
+                  size={collapsed ? 18 : 16}
+                  weight={isActive(href) ? "fill" : "light"}
+                  className={collapsed ? "" : "mr-2"}
                 />
                 <span
                   className={`overflow-hidden transition-all duration-500 ${
@@ -165,24 +164,24 @@ const Header = () => {
               collapsed ? "hidden md:flex space-x-1" : "flex space-x-1"
             }`}
           >
-            {socialLinks.map(({ link, icon, label }) => (
-              <Tippy key={link} content={label} placement="bottom">
-                <a
-                  href={link}
-                  aria-label={label}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`flex items-center justify-center hover:bg-coffee-200 dark:hover:bg-neutral-800/30 rounded-xl transition-all duration-500 ${
-                    collapsed ? "w-11 h-11 p-0" : "p-2.5"
-                  }`}
-                >
-                  <i
-                    className={`${icon} text-coffee-600 dark:text-neutral-400 hover:text-coffee-800 dark:hover:text-white transition-all duration-500 ${
-                      collapsed ? "text-lg" : "text-xl"
-                    }`}
-                  />
-                </a>
-              </Tippy>
+            {socialLinks.map(({ href, icon, label }) => (
+              <a
+                key={href}
+                href={href}
+                aria-label={label}
+                title={label}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex items-center justify-center hover:bg-coffee-200 dark:hover:bg-neutral-800/30 rounded-xl transition-all duration-500 ${
+                  collapsed ? "w-11 h-11 p-0" : "p-2.5"
+                }`}
+              >
+                <Icon
+                  as={icon}
+                  size={collapsed ? 18 : 20}
+                  className="text-coffee-600 dark:text-neutral-400 hover:text-coffee-800 dark:hover:text-white transition-all duration-500"
+                />
+              </a>
             ))}
           </div>
         </div>
@@ -194,17 +193,19 @@ const Header = () => {
           }`}
         >
           <div className="flex items-center justify-center gap-2">
-            {navItems.map(({ label, href, icon, active }) => (
+            {navItems.map(({ label, href, icon }) => (
               <Link
                 key={label}
                 href={href}
+                aria-label={label}
+                aria-current={isActive(href) ? "page" : undefined}
                 className={`flex items-center justify-center w-12 h-12 text-sm rounded-lg transition-all duration-200 border ${
                   isActive(href)
                     ? "bg-coffee-300 dark:bg-neutral-800/50 text-coffee-900 dark:text-white font-medium shadow-sm border-coffee-400 dark:border-neutral-700"
                     : "text-coffee-700 dark:text-neutral-400 hover:text-coffee-900 dark:hover:text-white hover:bg-coffee-200 dark:hover:bg-neutral-800/40 border-coffee-200 dark:border-neutral-800/50 hover:border-coffee-300 dark:hover:border-neutral-700"
                 }`}
               >
-                <i className={`${isActive(href) ? active : icon} text-base`} />
+                <Icon as={icon} size={16} weight={isActive(href) ? "fill" : "light"} />
               </Link>
             ))}
           </div>
@@ -216,17 +217,19 @@ const Header = () => {
             collapsed ? "max-h-0 opacity-0 mt-0" : "max-h-[200px] opacity-100 mt-3"
           }`}
         >
-          {navItems.map(({ label, href, icon, active }) => (
+          {navItems.map(({ label, href, icon }) => (
             <Link
               key={label}
               href={href}
+              aria-label={label}
+              aria-current={isActive(href) ? "page" : undefined}
               className={`flex items-center justify-start px-4 py-3 text-sm rounded-lg transition-all duration-200 border ${
                 isActive(href)
                   ? "bg-coffee-300 dark:bg-neutral-800/50 text-coffee-900 dark:text-white font-medium shadow-sm border-coffee-400 dark:border-neutral-700"
                   : "text-coffee-700 dark:text-neutral-400 hover:text-coffee-900 dark:hover:text-white hover:bg-coffee-200 dark:hover:bg-neutral-800/40 border-coffee-200 dark:border-neutral-800/50 hover:border-coffee-300 dark:hover:border-neutral-700"
               }`}
             >
-              <i className={`${isActive(href) ? active : icon} mr-3 w-5 text-center`} />
+              <Icon as={icon} size={18} weight={isActive(href) ? "fill" : "light"} className="mr-3" />
               {label}
             </Link>
           ))}

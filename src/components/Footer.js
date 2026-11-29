@@ -1,4 +1,7 @@
 import React from "react";
+import { site } from "../config/site";
+
+const sourceUrl = site.socials.find((social) => social.id === "source")?.href;
 
 /**
  * Footer component with copyright information and external links
@@ -24,7 +27,7 @@ const Footer = () => {
           {/* Right side - Links */}
           <div className="flex items-center gap-3 text-sm font-medium normal-case">
             <a
-              href="https://github.com/itsmrnatural/website"
+              href={sourceUrl}
               className="text-coffee-700 dark:text-gray-300 hover:text-coffee-900 dark:hover:text-white underline underline-offset-4 transition-colors"
               target="_blank"
               rel="noopener noreferrer"

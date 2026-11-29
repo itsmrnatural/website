@@ -1,12 +1,20 @@
-import Head from "next/head";
 import Image from "next/image";
-import Tippy from "@tippyjs/react";
-import "tippy.js/dist/tippy.css";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import CustomCursor from "@components/CustomCursor";
+import {
+  ArrowRight,
+  ArrowSquareOut,
+  Check,
+  Compass,
+  Copy,
+  DownloadSimple,
+  Key,
+} from "@phosphor-icons/react";
 import LanyardStatus from "@components/LanyardStatus";
+import Seo from "@components/Seo";
+import Icon from "@components/ui/Icon";
+import { site } from "@config/site";
 
 /**
  * Home page component displaying personal introduction and information
@@ -17,7 +25,7 @@ const Home = () => {
   const [gpgKey, setGpgKey] = useState("");
 
   useEffect(() => {
-    fetch("https://raw.githubusercontent.com/itsmrnatural/itsmrnatural/main/public-key.asc")
+    fetch(site.gpg.keyUrl)
       .then((res) => res.text())
       .then((key) => setGpgKey(key))
       .catch((err) => console.error("Failed to fetch GPG key:", err));
@@ -42,19 +50,8 @@ const Home = () => {
 
   return (
     <>
-      <CustomCursor />
       <LanyardStatus />
-      <Head>
-        <title>Dhananjay • Home</title>
-        <meta name="description" content="Student, programmer, and severe coffee addict." />
-        <meta property="og:title" content="Dhananjay • Personal Website" />
-        <meta
-          property="og:description"
-          content="Personal portfolio and blog of Dhananjay - Student, programmer, and severe coffee addict."
-        />
-        <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://i.imgur.com/isKXF9Q.gif" />
-      </Head>
+      <Seo title="Home" />
 
       <motion.div
         initial={{ opacity: 0, y: 10 }}
@@ -80,7 +77,7 @@ const Home = () => {
               transition={{ delay: 0.3 }}
               className="text-2xl md:text-3xl lg:text-4xl font-bold font-heading text-coffee-900 dark:text-white"
             >
-              Hey, I'm Dhananjay 👋
+              Hey, I'm Dhananjay
             </motion.h1>
 
             <motion.p
@@ -103,19 +100,16 @@ const Home = () => {
             transition={{ delay: 0.5, type: "spring", stiffness: 100 }}
             className="order-first lg:order-last flex-shrink-0 relative"
           >
-            <div className="w-[150px] h-[150px] rounded-xl overflow-hidden shadow-lg">
-              <Tippy content="@itsmrnatural" placement="bottom" arrow={true}>
-                <div className="relative w-full h-full">
-                  <Image
-                    alt="Dhananjay's profile"
-                    src="https://i.imgur.com/isKXF9Q.gif"
-                    fill
-                    sizes="150px"
-                    quality={90}
-                    className="bg-neutral-700 object-cover"
-                  />
-                </div>
-              </Tippy>
+            <div className="w-[150px] h-[150px] rounded-xl overflow-hidden shadow-lg" title="@itsmrnatural">
+              <div className="relative w-full h-full">
+                <Image
+                  alt="Dhananjay's profile"
+                  src="https://i.imgur.com/isKXF9Q.gif"
+                  fill
+                  sizes="150px"
+                  className="bg-neutral-700 object-cover"
+                />
+              </div>
             </div>
           </motion.div>
         </div>
@@ -153,7 +147,7 @@ const Home = () => {
         className="mt-8 md:mt-10 pb-5 border-b border-coffee-300 dark:border-white/10"
       >
         <h2 className="text-lg font-subheading font-semibold text-coffee-900 dark:text-white mb-4 flex items-center">
-          <i className="fas fa-key text-coffee-600 dark:text-coffee-400 mr-2.5 text-sm"></i>
+          <Icon as={Key} size={16} className="text-coffee-600 dark:text-coffee-400 mr-2.5" />
           GPG Public Key
         </h2>
         <div className="bg-coffee-100 dark:bg-white/5 rounded-lg p-4 border border-coffee-300 dark:border-white/10">
@@ -166,7 +160,7 @@ const Home = () => {
             </p>
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
               <code className="flex-1 bg-coffee-200 dark:bg-black/30 text-coffee-900 dark:text-gray-200 px-3 py-2 rounded text-xs font-mono break-all">
-                92EA 052E 2457 66B4 D849 4D5B 3D28 0550 B702 CBB9
+                {site.gpg.fingerprint}
               </code>
               <motion.button
                 whileHover={{ scale: 1.05 }}
@@ -174,7 +168,7 @@ const Home = () => {
                 onClick={copyGPGKey}
                 className="px-4 py-2 bg-coffee-600 hover:bg-coffee-700 dark:bg-coffee-700 dark:hover:bg-coffee-600 text-white rounded-md text-sm font-medium transition-colors flex items-center gap-2 whitespace-nowrap"
               >
-                <i className={`fas ${gpgCopied ? "fa-check" : "fa-copy"}`}></i>
+                <Icon as={gpgCopied ? Check : Copy} size={16} />
                 {gpgCopied ? "Copied!" : "Copy Key"}
               </motion.button>
             </div>
@@ -184,17 +178,17 @@ const Home = () => {
               onClick={downloadGPGKey}
               className="text-coffee-600 hover:text-coffee-800 dark:text-coffee-400 dark:hover:text-coffee-300 transition-colors cursor-pointer"
             >
-              <i className="fas fa-download mr-1"></i>
+              <Icon as={DownloadSimple} size={14} className="mr-1 inline-block align-text-bottom" />
               Download public key (.asc)
             </button>
             <span className="text-coffee-500 dark:text-gray-500">•</span>
             <a
-              href="https://keys.openpgp.org/search?q=92EA052E245766B4D8494D5B3D280550B702CBB9"
+              href={site.gpg.keyserverUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-coffee-600 hover:text-coffee-800 dark:text-coffee-400 dark:hover:text-coffee-300 transition-colors"
             >
-              <i className="fas fa-external-link mr-1"></i>
+              <Icon as={ArrowSquareOut} size={14} className="mr-1 inline-block align-text-bottom" />
               View on keyserver
             </a>
           </div>
@@ -208,7 +202,7 @@ const Home = () => {
          className="mt-8 md:mt-10 relative"
       >
         {/* <h2 className="text-lg font-subheading font-semibold text-coffee-900 dark:text-white mb-5 flex items-center">
-          <i className="fas fa-compass text-coffee-600 dark:text-coffee-400 mr-2.5 text-sm"></i>
+          <Icon as={Compass} size={16} className="text-coffee-600 dark:text-coffee-400 mr-2.5" />
           What I'm up to lately
         </h2> */}
 
@@ -218,7 +212,7 @@ const Home = () => {
             className="inline-flex items-center text-xs text-coffee-700 dark:text-coffee-300 hover:text-coffee-900 dark:hover:text-coffee-100 transition-colors px-2.5 py-1 rounded-md bg-coffee-100 dark:bg-white/5 border border-coffee-300 dark:border-white/10 hover:bg-coffee-200 dark:hover:bg-white/10"
           >
             Read more on my blog
-            <i className="fas fa-arrow-right ml-1.5 text-[10px]"></i>
+            <Icon as={ArrowRight} size={12} className="ml-1.5" />
           </Link>
         </div>
       </motion.div>

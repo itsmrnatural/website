@@ -1,6 +1,8 @@
-import Head from "next/head";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { House } from "@phosphor-icons/react";
+import Seo from "@components/Seo";
+import Icon from "@components/ui/Icon";
 
 /**
  * 404 Not Found page component
@@ -9,9 +11,7 @@ import { motion } from "framer-motion";
 export default function NotFound() {
   return (
     <>
-      <Head>
-        <title>Mr. Natural • 404</title>
-      </Head>
+      <Seo title="404" noindex />
       <div className="min-h-screen flex flex-col justify-center items-center bg-coffee-50 dark:bg-black py-20 px-5">
         <motion.div
           initial={{ opacity: 0, scale: 0.5 }}
@@ -90,11 +90,12 @@ export default function NotFound() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1 }}
           >
-            <Link href="/">
-              <a className="inline-flex items-center gap-2 bg-coffee-700 hover:bg-coffee-800 dark:bg-coffee-600 dark:hover:bg-coffee-700 text-white py-3 px-8 rounded-lg font-semibold transition-all transform hover:scale-105">
-                <i className="fas fa-home"></i>
-                Back to Home
-              </a>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 bg-coffee-700 hover:bg-coffee-800 dark:bg-coffee-600 dark:hover:bg-coffee-700 text-white py-3 px-8 rounded-lg font-semibold transition-all transform hover:scale-105"
+            >
+              <Icon as={House} size={18} />
+              Back to Home
             </Link>
           </motion.div>
         </motion.div>

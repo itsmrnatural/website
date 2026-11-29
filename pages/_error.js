@@ -1,6 +1,8 @@
-import Head from "next/head";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { ArrowCounterClockwise, House } from "@phosphor-icons/react";
+import Seo from "@components/Seo";
+import Icon from "@components/ui/Icon";
 
 /**
  * Custom Error page component for all server-side errors
@@ -16,9 +18,7 @@ function Error({ statusCode }) {
 
   return (
     <>
-      <Head>
-        <title>Mr. Natural • {statusCode || "Error"}</title>
-      </Head>
+      <Seo title={String(actualStatusCode)} noindex />
       <div className="min-h-screen flex flex-col justify-center items-center bg-coffee-50 dark:bg-black py-20 px-5">
         <motion.div
           initial={{ opacity: 0, scale: 0.5 }}
@@ -90,18 +90,19 @@ function Error({ statusCode }) {
             transition={{ delay: 1 }}
             className="flex flex-col sm:flex-row gap-4 justify-center"
           >
-            <Link href="/">
-              <a className="inline-flex items-center gap-2 bg-coffee-700 hover:bg-coffee-800 dark:bg-coffee-600 dark:hover:bg-coffee-700 text-white py-3 px-8 rounded-lg font-semibold transition-all transform hover:scale-105">
-                <i className="fas fa-home"></i>
-                Back to Home
-              </a>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 bg-coffee-700 hover:bg-coffee-800 dark:bg-coffee-600 dark:hover:bg-coffee-700 text-white py-3 px-8 rounded-lg font-semibold transition-all transform hover:scale-105"
+            >
+              <Icon as={House} size={18} />
+              Back to Home
             </Link>
             {is500 && (
               <button
                 onClick={() => window.location.reload()}
                 className="inline-flex items-center gap-2 bg-coffee-200 hover:bg-coffee-300 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-coffee-900 dark:text-white py-3 px-8 rounded-lg font-semibold transition-all transform hover:scale-105"
               >
-                <i className="fas fa-redo"></i>
+                <Icon as={ArrowCounterClockwise} size={18} />
                 Try Again
               </button>
             )}

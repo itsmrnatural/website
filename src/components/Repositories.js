@@ -1,4 +1,17 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import {
+  ArrowsDownUp,
+  CalendarPlus,
+  CaretDown,
+  CaretUp,
+  Certificate,
+  Clock,
+  Funnel,
+  GitFork,
+  MagnifyingGlass,
+  Star,
+} from "@phosphor-icons/react";
+import Icon from "./ui/Icon";
 
 /**
  * Formats a number to a human-readable string with K/M suffixes
@@ -189,14 +202,14 @@ const Repositories = ({
           {/* Search Input */}
           <div className="flex w-full sm:flex-1" style={{ maxWidth: "32rem" }}>
             <div className="flex w-full items-center bg-white dark:bg-neutral-800 text-coffee-900 dark:text-white border-2 border-coffee-300 dark:border-neutral-700 rounded-lg px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-coffee-400/60 dark:focus-within:ring-white/40">
-              <i className="fas fa-search mr-2 text-sm text-coffee-700 dark:text-neutral-300" />
+              <Icon as={MagnifyingGlass} size={14} className="mr-2 text-coffee-700 dark:text-neutral-300" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Search repositories..."
-                className="w-full bg-transparent text-xs md:text-sm outline-hidden placeholder:text-coffee-400 dark:placeholder:text-neutral-500"
+                className="w-full bg-transparent text-xs md:text-sm outline-hidden placeholder:text-coffee-600 dark:placeholder:text-neutral-400"
               />
               {searchQuery && (
                 <button
@@ -216,12 +229,12 @@ const Repositories = ({
               onClick={() => setShowLanguageFilter(!showLanguageFilter)}
               className="flex items-center text-xs md:text-sm bg-coffee-200 dark:bg-neutral-800/30 hover:bg-coffee-300 dark:hover:bg-neutral-800/50 text-coffee-900 dark:text-neutral-300 rounded-lg px-2.5 py-1.5 border border-coffee-300 dark:border-transparent"
             >
-              <i className="fas fa-filter mr-2 text-coffee-700 dark:text-neutral-400 text-xs" />
+              <Icon as={Funnel} size={12} className="mr-2 text-coffee-700 dark:text-neutral-400" />
               {filterLanguage === "all" ? "Filter by Language" : `Language: ${filterLanguage}`}
-              <i
-                className={`fas fa-chevron-${
-                  showLanguageFilter ? "up" : "down"
-                } ml-2 text-coffee-700 dark:text-neutral-400 text-xs`}
+              <Icon
+                as={showLanguageFilter ? CaretUp : CaretDown}
+                size={12}
+                className="ml-2 text-coffee-700 dark:text-neutral-400"
               />
             </button>
 
@@ -265,12 +278,12 @@ const Repositories = ({
               onClick={() => setShowSortOptions(!showSortOptions)}
               className="flex items-center text-xs md:text-sm bg-coffee-200 dark:bg-neutral-800/30 hover:bg-coffee-300 dark:hover:bg-neutral-800/50 text-coffee-900 dark:text-neutral-300 rounded-lg px-2.5 py-1.5 border border-coffee-300 dark:border-transparent"
             >
-              <i className="fas fa-sort mr-2 text-coffee-700 dark:text-neutral-400 text-xs" />
+              <Icon as={ArrowsDownUp} size={12} className="mr-2 text-coffee-700 dark:text-neutral-400" />
               {`Sort: ${currentSortLabel}`}
-              <i
-                className={`fas fa-chevron-${
-                  showSortOptions ? "up" : "down"
-                } ml-2 text-coffee-700 dark:text-neutral-400 text-xs`}
+              <Icon
+                as={showSortOptions ? CaretUp : CaretDown}
+                size={12}
+                className="ml-2 text-coffee-700 dark:text-neutral-400"
               />
             </button>
 
@@ -290,16 +303,18 @@ const Repositories = ({
                         : "text-coffee-700 dark:text-neutral-300 hover:bg-coffee-200 dark:hover:bg-neutral-700/50 hover:text-coffee-900 dark:hover:text-neutral-200"
                     }`}
                   >
-                    <i
-                      className={`fas fa-${
+                    <Icon
+                      as={
                         option.value === "stars"
-                          ? "star"
+                          ? Star
                           : option.value === "forks"
-                          ? "code-branch"
+                          ? GitFork
                           : option.value === "updated"
-                          ? "clock"
-                          : "calendar-plus"
-                        } mr-2 text-xs ${
+                          ? Clock
+                          : CalendarPlus
+                      }
+                      size={12}
+                      className={`mr-2 ${
                         sortBy === option.value
                           ? "text-coffee-800 dark:text-white"
                           : "text-coffee-600 dark:text-neutral-400"
@@ -386,14 +401,14 @@ const Repositories = ({
                       {/* Left side - Stars and Forks */}
                       <div className="flex items-center gap-1.5">
                         <div className="flex items-center gap-1 bg-yellow-100/80 dark:bg-yellow-500/15 px-1.5 py-0.5 rounded-md">
-                          <i className="fas fa-star text-yellow-600 dark:text-yellow-400 text-[10px]" />
+                          <Icon as={Star} size={11} weight="fill" className="text-yellow-600 dark:text-yellow-400" />
                           <span className="text-[11px] font-bold text-coffee-900 dark:text-neutral-200">
                             {formatNumber(repo.stargazers_count)}
                           </span>
                         </div>
 
                         <div className="flex items-center gap-1 bg-coffee-200/80 dark:bg-neutral-800/80 px-1.5 py-0.5 rounded-md">
-                          <i className="fas fa-code-branch text-coffee-800 dark:text-neutral-300 text-[10px]" />
+                          <Icon as={GitFork} size={11} className="text-coffee-800 dark:text-neutral-300" />
                           <span className="text-[11px] font-bold text-coffee-900 dark:text-neutral-200">
                             {formatNumber(repo.forks)}
                           </span>
@@ -402,7 +417,7 @@ const Repositories = ({
                         {/* License badge (featured only) */}
                         {isFeatured && repo.license && (
                           <div className="flex items-center gap-1 bg-green-100/80 dark:bg-green-500/15 px-1.5 py-0.5 rounded-md">
-                            <i className="fas fa-certificate text-green-700 dark:text-green-400 text-[10px]" />
+                            <Icon as={Certificate} size={11} className="text-green-700 dark:text-green-400" />
                             <span className="text-[11px] font-bold text-coffee-900 dark:text-neutral-200">
                               {repo.license.spdx_id || repo.license.key.toUpperCase()}
                             </span>
@@ -412,7 +427,7 @@ const Repositories = ({
 
                       {/* Right side - Updated date */}
                       <div className="flex items-center gap-1 text-[11px] text-coffee-600 dark:text-neutral-400 font-medium">
-                        <i className="far fa-clock text-[9px]" />
+                        <Icon as={Clock} size={10} />
                         <span className="whitespace-nowrap">
                           {new Date(repo.updated_at).toLocaleDateString("en-US", {
                             month: "short",
@@ -429,7 +444,7 @@ const Repositories = ({
           ) : (
             // No repositories match filter
             <div className="col-span-full flex flex-col items-center justify-center py-10 px-5 bg-coffee-100/40 dark:bg-neutral-800/30 rounded-lg border border-coffee-300/50 dark:border-neutral-700/50">
-              <i className="fas fa-filter text-4xl text-coffee-400 dark:text-neutral-500 mb-3" />
+              <Icon as={Funnel} size={36} className="text-coffee-400 dark:text-neutral-500 mb-3" />
               <h3 className="text-lg font-bold text-coffee-900 dark:text-neutral-200 mb-2">
                 No matching repositories
               </h3>

@@ -1,8 +1,8 @@
-import Head from "next/head";
 import { useState, useCallback } from "react";
 import swr from "@lib/swr";
 import Repositories from "@components/Repositories";
 import Pagination from "@components/Pagination";
+import Seo from "@components/Seo";
 
 export default function Projects() {
   const PAGE_SIZE = 6;
@@ -50,16 +50,7 @@ export default function Projects() {
 
   return (
     <>
-      <Head>
-        <title>Mr. Natural • Projects</title>
-        <meta name="description" content="Explore my GitHub repositories and personal projects" />
-        <meta property="og:title" content="Mr. Natural • Projects" />
-        <meta
-          property="og:description"
-          content="Explore my GitHub repositories and personal projects"
-        />
-        <meta property="og:type" content="website" />
-      </Head>
+      <Seo title="Projects" description="Explore my GitHub repositories and personal projects" />
 
       <div className="py-6 md:py-8">
         <div>
@@ -80,8 +71,10 @@ export default function Projects() {
 
         {/* Error state */}
         {error && (
-          <div className="bg-red-900/20 border border-red-900 rounded-lg p-4 my-4">
-            <p className="text-red-400">Failed to load repositories. Please try again later.</p>
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900 rounded-lg p-4 my-4">
+            <p className="text-red-700 dark:text-red-300">
+              Failed to load repositories. Please try again later.
+            </p>
           </div>
         )}
 

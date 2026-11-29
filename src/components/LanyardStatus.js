@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
+import { site, discordUserId } from "../config/site";
 
 /**
  * Lanyard Discord status component
@@ -40,7 +41,7 @@ export default function LanyardStatus() {
   }, [lastRefresh]);
 
   useEffect(() => {
-    fetch("https://api.lanyard.rest/v1/users/624572769484668938")
+    fetch(`https://api.lanyard.rest/v1/users/${site.discordUserId}`)
       .then((res) => res.json())
       .then((data) => {
         if (data.success) {
@@ -63,7 +64,7 @@ export default function LanyardStatus() {
     localStorage.setItem("lanyard_last_refresh", now.toString());
     setCanRefresh(false);
 
-    fetch("https://api.lanyard.rest/v1/users/624572769484668938")
+    fetch(`https://api.lanyard.rest/v1/users/${site.discordUserId}`)
       .then((res) => res.json())
       .then((data) => {
         if (data.success) {

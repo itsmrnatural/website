@@ -1,8 +1,19 @@
 import { useState, useRef, useEffect } from "react";
-import Head from "next/head";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import {
+  ArrowsDownUp,
+  CaretDown,
+  CaretUp,
+  Clock,
+  ClockCounterClockwise,
+  MagnifyingGlass,
+  Tag,
+  TextAa,
+} from "@phosphor-icons/react";
+import Icon from "@components/ui/Icon";
 import BlogCard from "@components/BlogCard";
+import Seo from "@components/Seo";
 import { getAllPosts, getAllTags } from "@lib/mdx";
 
 /**
@@ -25,9 +36,9 @@ export default function Blog({ posts, tags }) {
   const searchInputRef = useRef(null);
 
   const sortOptions = [
-    { value: "date-desc", label: "Newest First", icon: "clock" },
-    { value: "date-asc", label: "Oldest First", icon: "history" },
-    { value: "title", label: "Title (A-Z)", icon: "font" },
+    { value: "date-desc", label: "Newest First", icon: Clock },
+    { value: "date-asc", label: "Oldest First", icon: ClockCounterClockwise },
+    { value: "title", label: "Title (A-Z)", icon: TextAa },
   ];
 
   useEffect(() => {
@@ -99,9 +110,7 @@ export default function Blog({ posts, tags }) {
 
   return (
     <>
-      <Head>
-        <title>Mr. Natural • Blog</title>
-      </Head>
+      <Seo title="Blog" />
       <div ref={containerRef} className="py-20 px-5">
         <motion.div
           style={{
@@ -123,14 +132,14 @@ export default function Blog({ posts, tags }) {
             {/* Search */}
             <div className="flex w-full sm:flex-1" style={{ maxWidth: "32rem" }}>
               <div className="flex w-full items-center bg-white dark:bg-neutral-800 text-coffee-900 dark:text-white border-2 border-coffee-300 dark:border-neutral-700 rounded-lg px-3 py-2 transition-all duration-200 focus-within:ring-2 focus-within:ring-coffee-400/60 dark:focus-within:ring-white/40">
-                <i className="fas fa-search mr-2 text-coffee-700 dark:text-neutral-300" />
+                <Icon as={MagnifyingGlass} size={14} className="mr-2 text-coffee-700 dark:text-neutral-300" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   placeholder="Search posts..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-transparent text-sm outline-none placeholder:text-coffee-400 dark:placeholder:text-neutral-500"
+                  className="w-full bg-transparent text-sm outline-none placeholder:text-coffee-600 dark:placeholder:text-neutral-400"
                 />
                 <div className="flex items-center gap-2 ml-2">
                   {searchQuery && (
@@ -158,12 +167,12 @@ export default function Blog({ posts, tags }) {
                   onClick={() => setShowTagFilter(!showTagFilter)}
                   className="flex items-center text-sm bg-coffee-200 dark:bg-neutral-800/30 hover:bg-coffee-300 dark:hover:bg-neutral-800/50 text-coffee-900 dark:text-neutral-300 rounded-lg px-3 py-2 transition-all duration-200 border border-coffee-300 dark:border-transparent"
                 >
-                  <i className="fas fa-tags mr-2 text-coffee-700 dark:text-neutral-400" />
+                  <Icon as={Tag} size={14} className="mr-2 text-coffee-700 dark:text-neutral-400" />
                   {selectedTag ? `Tag: ${selectedTag}` : "Filter by Tag"}
-                  <i
-                    className={`fas fa-chevron-${
-                      showTagFilter ? "up" : "down"
-                    } ml-2 text-coffee-700 dark:text-neutral-400`}
+                  <Icon
+                    as={showTagFilter ? CaretUp : CaretDown}
+                    size={12}
+                    className="ml-2 text-coffee-700 dark:text-neutral-400"
                   />
                 </button>
                 {showTagFilter && (
@@ -213,14 +222,14 @@ export default function Blog({ posts, tags }) {
                 onClick={() => setShowSortOptions(!showSortOptions)}
                 className="flex items-center text-sm bg-coffee-200 dark:bg-neutral-800/30 hover:bg-coffee-300 dark:hover:bg-neutral-800/50 text-coffee-900 dark:text-neutral-300 rounded-lg px-3 py-2 transition-all duration-200 border border-coffee-300 dark:border-transparent"
               >
-                <i className="fas fa-sort mr-2 text-coffee-700 dark:text-neutral-400" />
+                <Icon as={ArrowsDownUp} size={14} className="mr-2 text-coffee-700 dark:text-neutral-400" />
                 {`Sort: ${
                   sortOptions.find((option) => option.value === sortBy)?.label ?? "Newest First"
                 }`}
-                <i
-                  className={`fas fa-chevron-${
-                    showSortOptions ? "up" : "down"
-                  } ml-2 text-coffee-700 dark:text-neutral-400`}
+                <Icon
+                  as={showSortOptions ? CaretUp : CaretDown}
+                  size={12}
+                  className="ml-2 text-coffee-700 dark:text-neutral-400"
                 />
               </button>
               {showSortOptions && (
@@ -238,8 +247,10 @@ export default function Blog({ posts, tags }) {
                           : "text-coffee-700 dark:text-neutral-300 hover:bg-coffee-200 dark:hover:bg-neutral-700/50 hover:text-coffee-900 dark:hover:text-neutral-200"
                       }`}
                     >
-                      <i
-                        className={`fas fa-${option.icon} mr-2 ${
+                      <Icon
+                        as={option.icon}
+                        size={14}
+                        className={`mr-2 ${
                           sortBy === option.value
                             ? "text-coffee-800 dark:text-white"
                             : "text-coffee-600 dark:text-neutral-400"
@@ -257,7 +268,7 @@ export default function Blog({ posts, tags }) {
             <div className="flex flex-wrap items-center gap-2 text-xs text-coffee-700 dark:text-neutral-400">
               {searchQuery && (
                 <span className="flex items-center bg-coffee-100 dark:bg-neutral-800/50 border border-coffee-200 dark:border-neutral-700 rounded-full px-3 py-1">
-                  <i className="fas fa-search mr-1.5" />
+                  <Icon as={MagnifyingGlass} size={12} className="mr-1.5" />
                   <span className="mr-2">{searchQuery}</span>
                   <button
                     onClick={() => setSearchQuery("")}
@@ -270,7 +281,7 @@ export default function Blog({ posts, tags }) {
               )}
               {selectedTag && (
                 <span className="flex items-center bg-coffee-100 dark:bg-neutral-800/50 border border-coffee-200 dark:border-neutral-700 rounded-full px-3 py-1">
-                  <i className="fas fa-tag mr-1.5" />
+                  <Icon as={Tag} size={12} className="mr-1.5" />
                   <span className="mr-2">{selectedTag}</span>
                   <button
                     onClick={() => setSelectedTag(null)}

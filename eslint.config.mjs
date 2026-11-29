@@ -4,7 +4,7 @@ import tsParser from "@typescript-eslint/parser";
 const eslintConfig = [
   ...nextVitals,
   {
-    ignores: [".next/**", "out/**", "build/**", "next-env.d.ts"],
+    ignores: [".next/**", "out/**", "build/**", "next-env.d.ts", ".redesign/**"],
   },
   {
     files: ["**/*.js", "**/*.jsx", "**/*.mjs"],
