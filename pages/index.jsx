@@ -1,223 +1,167 @@
 import Image from "next/image";
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowSquareOut,
-  Check,
-  Compass,
-  Copy,
-  DownloadSimple,
-  Key,
-} from "@phosphor-icons/react";
-import LanyardStatus from "@components/LanyardStatus";
+import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
+import NowLine from "@components/NowLine";
 import Seo from "@components/Seo";
-import Icon from "@components/ui/Icon";
+import {
+  Button,
+  Icon,
+  Ledger,
+  LedgerRow,
+  Page,
+  PageHeader,
+  Reveal,
+  Section,
+} from "@components/ui";
+import { featured, repoUrl } from "@config/featured";
 import { site } from "@config/site";
+import { getAllPosts } from "@lib/mdx";
+
+// Third-party for now (the plan wants a self-hosted avatar); the owner supplies the file.
+const portrait = "https://i.imgur.com/isKXF9Q.gif";
+
+const intro =
+  "I had this interest in programming since I was 14 and now after 5 years, I still love to do this. Along the way I have picked up interests in things I might have not even thought of when I was younger. Like serious love for the indie music community, great appreciation for anime's and manga's way of storytelling, and a severe addiction to coffee.";
+
+const quote =
+  "Having spent the whole last year at home, I have come to realize that I may not be the introvert I thought I was. Though I might not speak much when I am with friends, I do genuinely enjoy their company and the humour they bring to my life.";
 
 /**
- * Home page component displaying personal introduction and information
- * @returns {JSX.Element} The Home page
+ * The ledger action ("All posts →"). Section's own actionLabel link is 20px tall, under
+ * the 24px target minimum, and Section is shared, so Home draws its own at h-6.
  */
-const Home = () => {
-  const [gpgCopied, setGpgCopied] = useState(false);
-  const [gpgKey, setGpgKey] = useState("");
+function SectionLink({ href, children }) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex h-6 items-center gap-1.5 font-mono text-meta text-ink-muted transition-colors duration-fast hover:text-ink"
+    >
+      <span>{children}</span>
+      <Icon as={ArrowRight} size={14} />
+    </Link>
+  );
+}
 
-  useEffect(() => {
-    fetch(site.gpg.keyUrl)
-      .then((res) => res.text())
-      .then((key) => setGpgKey(key))
-      .catch((err) => console.error("Failed to fetch GPG key:", err));
-  }, []);
+// Fixed locale and zone: the label is built at build time and must match on the client.
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
 
-  const copyGPGKey = () => {
-    if (gpgKey) {
-      navigator.clipboard.writeText(gpgKey);
-      setGpgCopied(true);
-      setTimeout(() => setGpgCopied(false), 2000);
-    }
-  };
+export async function getStaticProps() {
+  const [post] = getAllPosts();
 
-  const downloadGPGKey = () => {
-    const link = document.createElement("a");
-    link.href = "/public-key.asc";
-    link.download = "public-key.asc";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+  // Only what Home renders: the post body never reaches the client.
+  const latestPost = post
+    ? {
+        slug: post.slug,
+        title: post.title,
+        preview: post.preview,
+        tags: post.tags,
+        date: post.date,
+        dateLabel: dateFormat.format(new Date(post.date)),
+        readingTime: post.readingTime,
+      }
+    : null;
 
+  return { props: { latestPost } };
+}
+
+/**
+ * Home: introduction, the Now line, featured projects, latest post, a quote, contact.
+ * Sets the pattern the blog index copies.
+ */
+export default function Home({ latestPost }) {
   return (
     <>
-      <LanyardStatus />
       <Seo title="Home" />
 
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="bg-coffee-100 dark:bg-white/5 backdrop-blur-sm rounded-lg w-full h-auto mt-7 md:mt-10 border-b border-coffee-300 dark:border-white/10"
-      >
-        <div className="flex flex-col lg:flex-row justify-between w-full p-5 lg:p-7 items-center gap-6">
-          <div className="flex flex-col lg:justify-start justify-center items-center lg:items-start w-full">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
-              className="flex items-center mb-2"
-            >
-              <p className="text-xs font-medium bg-gradient-to-r from-coffee-600 to-coffee-800 dark:from-coffee-400 dark:to-coffee-200 text-transparent bg-clip-text tracking-wider">
-                STUDENT • PROGRAMMER • COFFEE ADDICT
-              </p>
-            </motion.div>
-            <motion.h1
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
-              className="text-2xl md:text-3xl lg:text-4xl font-bold font-heading text-coffee-900 dark:text-white"
-            >
-              Hey, I'm Dhananjay
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.4 }}
-              className="text-coffee-700 dark:text-gray-300 text-base mt-3 max-w-2xl"
-            >
-              I had this interest in programming since I was 14 and now after 5 years, I still love
-              to do this. Along the way I have picked up interests in things I might have not even
-              thought of when I was younger. Like serious love for the indie music community, great
-              appreciation for anime's and manga's way of storytelling, and a severe addiction to
-              coffee.
-            </motion.p>
+      <Reveal>
+        <Page>
+          <div className="flex flex-col-reverse gap-8 sm:flex-row sm:items-start sm:justify-between">
+            <PageHeader
+              className="min-w-0"
+              eyebrow="Student · Programmer · Coffee addict"
+              title="Hey, I'm Dhananjay"
+              description={intro}
+            />
+            <Image
+              alt="Dhananjay's profile picture"
+              src={portrait}
+              width={96}
+              height={96}
+              sizes="96px"
+              className="h-20 w-20 shrink-0 rounded-full border border-rule bg-surface object-cover sm:h-24 sm:w-24"
+            />
           </div>
 
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.5, type: "spring", stiffness: 100 }}
-            className="order-first lg:order-last flex-shrink-0 relative"
-          >
-            <div className="w-[150px] h-[150px] rounded-xl overflow-hidden shadow-lg" title="@itsmrnatural">
-              <div className="relative w-full h-full">
-                <Image
-                  alt="Dhananjay's profile"
-                  src="https://i.imgur.com/isKXF9Q.gif"
-                  fill
-                  sizes="150px"
-                  className="bg-neutral-700 object-cover"
+          <NowLine />
+
+          <Section title="Featured projects" action={<SectionLink href="/projects">All projects</SectionLink>}>
+            <Ledger>
+              {featured.map((project) => (
+                <LedgerRow
+                  key={project.name}
+                  title={project.name}
+                  href={repoUrl(project.name)}
+                  external
+                  meta={project.stack.join(" · ")}
+                  description={project.blurb}
                 />
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </motion.div>
+              ))}
+            </Ledger>
+          </Section>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6, duration: 0.5 }}
-        className="mt-11 md:mt-14 bg-coffee-100 dark:bg-transparent backdrop-blur-sm rounded-lg p-5 border border-coffee-300 dark:border-white/10"
-      >
-        <blockquote className="italic text-coffee-800 dark:text-gray-200 text-base relative">
-          <div className="absolute -top-5 -left-3 text-3xl text-coffee-500/70 dark:text-coffee-400/70">
-            "
-          </div>
-          <div className="pl-4">
-            Having spent the whole last year at home, I have come to realize that I may not be the
-            introvert I thought I was. Though I might not speak much when I am with friends, I do
-            genuinely enjoy their company and the humour they bring to my life.
-            <footer className="text-right mt-3 text-xs text-coffee-600 dark:text-gray-400 pr-3">
+          {latestPost && (
+            <Section title="Latest post" action={<SectionLink href="/blog">All posts</SectionLink>}>
+              <Ledger>
+                <LedgerRow
+                  title={latestPost.title}
+                  href={`/blog/${latestPost.slug}`}
+                  meta={
+                    <>
+                      <time dateTime={latestPost.date}>{latestPost.dateLabel}</time> ·{" "}
+                      {latestPost.readingTime}
+                    </>
+                  }
+                  description={latestPost.preview}
+                  tags={latestPost.tags}
+                />
+              </Ledger>
+            </Section>
+          )}
+
+          <figure className="space-y-4">
+            <blockquote className="max-w-measure text-lead italic text-ink">{quote}</blockquote>
+            <figcaption className="font-mono text-meta text-ink-muted">
               — Me, while alone and bored.
-            </footer>
-          </div>
-          <div className="absolute bottom-0 right-2 text-3xl text-coffee-500/70 dark:text-coffee-400/70">
-            "
-          </div>
-        </blockquote>
-      </motion.div>
+            </figcaption>
+          </figure>
 
-      {/* GPG Key Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.8, duration: 0.5 }}
-        className="mt-8 md:mt-10 pb-5 border-b border-coffee-300 dark:border-white/10"
-      >
-        <h2 className="text-lg font-subheading font-semibold text-coffee-900 dark:text-white mb-4 flex items-center">
-          <Icon as={Key} size={16} className="text-coffee-600 dark:text-coffee-400 mr-2.5" />
-          GPG Public Key
-        </h2>
-        <div className="bg-coffee-100 dark:bg-white/5 rounded-lg p-4 border border-coffee-300 dark:border-white/10">
-          <p className="text-sm text-coffee-700 dark:text-gray-300 mb-3">
-            You can import my GPG key to verify my commits and encrypt messages to me.
-          </p>
-          <div className="mb-3">
-            <p className="text-xs text-coffee-600 dark:text-gray-400 mb-1 font-semibold">
-              Key Fingerprint:
-            </p>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-              <code className="flex-1 bg-coffee-200 dark:bg-black/30 text-coffee-900 dark:text-gray-200 px-3 py-2 rounded text-xs font-mono break-all">
-                {site.gpg.fingerprint}
-              </code>
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={copyGPGKey}
-                className="px-4 py-2 bg-coffee-600 hover:bg-coffee-700 dark:bg-coffee-700 dark:hover:bg-coffee-600 text-white rounded-md text-sm font-medium transition-colors flex items-center gap-2 whitespace-nowrap"
-              >
-                <Icon as={gpgCopied ? Check : Copy} size={16} />
-                {gpgCopied ? "Copied!" : "Copy Key"}
-              </motion.button>
-            </div>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2 text-xs">
-            <button
-              onClick={downloadGPGKey}
-              className="text-coffee-600 hover:text-coffee-800 dark:text-coffee-400 dark:hover:text-coffee-300 transition-colors cursor-pointer"
-            >
-              <Icon as={DownloadSimple} size={14} className="mr-1 inline-block align-text-bottom" />
-              Download public key (.asc)
-            </button>
-            <span className="text-coffee-500 dark:text-gray-500">•</span>
-            <a
-              href={site.gpg.keyserverUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-coffee-600 hover:text-coffee-800 dark:text-coffee-400 dark:hover:text-coffee-300 transition-colors"
-            >
-              <Icon as={ArrowSquareOut} size={14} className="mr-1 inline-block align-text-bottom" />
-              View on keyserver
-            </a>
-          </div>
-        </div>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1, duration: 0.5 }}
-         className="mt-8 md:mt-10 relative"
-      >
-        {/* <h2 className="text-lg font-subheading font-semibold text-coffee-900 dark:text-white mb-5 flex items-center">
-          <Icon as={Compass} size={16} className="text-coffee-600 dark:text-coffee-400 mr-2.5" />
-          What I'm up to lately
-        </h2> */}
-
-        <div className="mt-6 text-right">
-          <Link
-            href="/blog"
-            className="inline-flex items-center text-xs text-coffee-700 dark:text-coffee-300 hover:text-coffee-900 dark:hover:text-coffee-100 transition-colors px-2.5 py-1 rounded-md bg-coffee-100 dark:bg-white/5 border border-coffee-300 dark:border-white/10 hover:bg-coffee-200 dark:hover:bg-white/10"
-          >
-            Read more on my blog
-            <Icon as={ArrowRight} size={12} className="ml-1.5" />
-          </Link>
-        </div>
-      </motion.div>
+          <Section title="Contact">
+            <ul role="list" className="flex flex-wrap gap-3">
+              <li>
+                <Button href={`mailto:${site.email}`} size="sm">
+                  {site.email}
+                </Button>
+              </li>
+              {site.socials.map((social) => (
+                <li key={social.id}>
+                  <Button href={social.href} external size="sm">
+                    <span>{social.label}</span>
+                    <Icon as={ArrowUpRight} size={14} />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        </Page>
+      </Reveal>
     </>
   );
-};
+}
 
-export default Home;
+// Render inside <Page> instead of the temporary legacy container (see Shell).
+Home.usesPageContainer = true;

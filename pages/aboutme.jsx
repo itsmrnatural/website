@@ -1,243 +1,99 @@
-import { motion } from "framer-motion";
-import { useRef, useState, useEffect } from "react";
-import { FilePdf, User } from "@phosphor-icons/react";
 import Seo from "@components/Seo";
-import Icon from "@components/ui/Icon";
+import { Ledger, LedgerRow, Page, PageHeader, Reveal, Section } from "@components/ui";
+
+const intro =
+  "So, I don't have much to write here. But I guess welcome to my site. I'll fix this section one day, hopefully.";
+
+// Placeholder copy until the owner writes their own paragraphs.
+const paragraphs = [
+  "TODO(owner): paragraph one. What I build.",
+  "TODO(owner): paragraph two. What I'm learning at NIT Delhi.",
+  "TODO(owner): paragraph three. What I read and listen to.",
+];
+
+const experience = [
+  {
+    title: "Personal Projects",
+    period: "2019 - Present",
+    description:
+      "Developed multiple applications using python, this web stack, etc. Experimenting with different technologies and frameworks.",
+  },
+];
+
+const education = [
+  {
+    institution: "National Institute Of Technology, Delhi",
+    degree: "B.Eng. — Computer Science & Engineering",
+    period: "2025 - Present",
+    description:
+      "Pursuing my engineering course from this institution. Let's see what this journey entails.",
+  },
+  {
+    institution: "Self-taught Developer",
+    degree: "Web Development & Programming",
+    period: "2019 - Present",
+    description:
+      "Self-learnt through online courses, documentation, and hands-on approach. Trying and learning strange languages.",
+  },
+];
 
 /**
- * About Me page
- * @returns {JSX.Element} The About Me page
+ * About Me: content first. No photo and no résumé button until the owner supplies a real
+ * photo and a working file (decision 2); the layout does not leave a gap for either.
  */
 export default function AboutMe() {
-  const containerRef = useRef(null);
-  const [headerTransform, setHeaderTransform] = useState({ y: 0, opacity: 1 });
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPos = window.scrollY;
-      const threshold = window.innerHeight * 0.25;
-
-      if (scrollPos > threshold) {
-        const translateY = -(scrollPos - threshold) * 0.3;
-        const opacity = Math.max(0.2, 1 - (scrollPos - threshold) / 500);
-        setHeaderTransform({ y: translateY, opacity });
-      } else {
-        setHeaderTransform({ y: 0, opacity: 1 });
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll(); // Initial call
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   return (
     <>
       <Seo title="About" description="About me" />
 
-      <div ref={containerRef} className="py-8 max-w-6xl mx-auto px-5">
-        {/* Header with parallax effect */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          style={{
-            transform: `translateY(${headerTransform.y}px)`,
-            opacity: headerTransform.opacity,
-          }}
-          className="mb-12"
-        >
-          <h1 className="text-4xl md:text-5xl font-heading font-bold text-coffee-900 dark:text-white mb-4">
-            About Me
-          </h1>
-          <p className="text-lg text-coffee-600 dark:text-gray-400">
-            Developer • Student • Severe Coffee Addict
-          </p>
-        </motion.div>
+      <Reveal>
+        <Page>
+          <PageHeader title="About Me" description="Developer • Student • Severe Coffee Addict" />
 
-        {/* Main Layout - Photo + Bio */}
-        <div className="mb-16">
-          <div className="flex flex-col md:flex-row gap-8 items-start">
-            {/* Left: Photo with torn effect + Resume button */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 }}
-              className="flex-shrink-0"
-            >
-              {/* Torn Photo Effect */}
-              <div className="relative mb-6">
-                <motion.div
-                  whileHover={{ scale: 1.05, rotate: 2 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                  className="w-64 h-80 bg-gradient-to-br from-coffee-400 to-coffee-600 dark:from-coffee-600 dark:to-coffee-800 relative overflow-hidden cursor-pointer"
-                  style={{
-                    clipPath:
-                      "polygon(0% 0%, 100% 0%, 100% 95%, 95% 97%, 90% 95%, 85% 98%, 80% 96%, 75% 99%, 70% 97%, 65% 99%, 60% 96%, 55% 98%, 50% 97%, 45% 99%, 40% 96%, 35% 98%, 30% 97%, 25% 99%, 20% 96%, 15% 98%, 10% 96%, 5% 98%, 0% 97%)",
-                    boxShadow: "0 10px 30px rgba(0,0,0,0.3)",
-                  }}
-                >
-                  {/* Placeholder for photo - replace with actual image */}
-                  <motion.div
-                    animate={{
-                      scale: [1, 1.05, 1],
-                    }}
-                    transition={{
-                      duration: 3,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
-                    className="w-full h-full flex items-center justify-center text-white/30 text-6xl"
-                  >
-                    <Icon as={User} size={60} weight="fill" />
-                  </motion.div>
-
-                  {/* Tape effect on top */}
-                  <motion.div
-                    animate={{ rotate: [2, 4, 2] }}
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
-                    className="absolute top-4 left-1/2 -translate-x-1/2 w-20 h-8 bg-yellow-100/40 dark:bg-yellow-200/20 blur-[0.5px]"
-                  ></motion.div>
-                </motion.div>
-
-                {/* Shadow underneath torn edge */}
-                <div className="absolute bottom-0 left-0 right-0 h-3 bg-gradient-to-t from-black/20 to-transparent blur-sm"></div>
-              </div>
-
-              {/* Resume Button */}
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                disabled
-                className="w-64 flex items-center justify-center gap-2 px-6 py-3 bg-coffee-200 dark:bg-neutral-800/50 text-coffee-500 dark:text-gray-500 rounded-lg font-medium cursor-not-allowed border border-coffee-300 dark:border-neutral-700"
-              >
-                <Icon as={FilePdf} size={18} />
-                Download Resume
-              </motion.button>
-            </motion.div>
-
-            {/* Right: Bio Text wrapping from top to bottom */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="flex-1 text-coffee-800 dark:text-gray-300 text-lg leading-relaxed space-y-4"
-            >
-              <motion.p
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.4 }}
-              >
-                So, I don't have much to write here. But I guess welcome to my site. I'll fix this
-                section one day, hopefully.
-              </motion.p>
-            </motion.div>
-          </div>
-        </div>
-
-        {/* Experience Section */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="mb-16"
-        >
-          <h2 className="text-3xl font-heading font-bold text-coffee-900 dark:text-white mb-8">
-            Experience
-          </h2>
           <div className="space-y-6">
-            {[
-              {
-                title: "Personal Projects",
-                period: "2019 - Present",
-                description:
-                  "Developed multiple applications using python, this web stack, etc. Experimenting with different technologies and frameworks.",
-              },
-            ].map((exp, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.5 + i * 0.1 }}
-                whileHover={{
-                  scale: 1.02,
-                  boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
-                }}
-                className="bg-coffee-100 dark:bg-white/5 rounded-lg p-6 border border-coffee-300 dark:border-white/10 cursor-default"
-              >
-                <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-3">
-                  <h3 className="text-xl font-semibold text-coffee-900 dark:text-white">
-                    {exp.title}
-                  </h3>
-                  <span className="text-coffee-600 dark:text-coffee-400 font-medium mt-1 md:mt-0">
-                    {exp.period}
-                  </span>
-                </div>
-                <p className="text-coffee-700 dark:text-gray-300">{exp.description}</p>
-              </motion.div>
+            <p className="max-w-measure text-h2 font-semibold tracking-tight text-ink">{intro}</p>
+            {paragraphs.map((paragraph) => (
+              <p key={paragraph} className="max-w-measure text-body text-ink-muted">
+                {paragraph}
+              </p>
             ))}
           </div>
-        </motion.section>
 
-        {/* Education Section */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7 }}
-          className="mb-16"
-        >
-          <h2 className="text-3xl font-heading font-bold text-coffee-900 dark:text-white mb-8">
-            Education
-          </h2>
-          <div className="space-y-6">
-            {[
-              {
-                institution: "National Institute Of Technology, Delhi",
-                degree: "B.Eng. — Computer Science & Engineering",
-                period: "2025 - Present",
-                description:
-                  "Pursuing my engineering course from this institution. Let's see what this journey entails.",
-              },
-              {
-                institution: "Self-taught Developer",
-                degree: "Web Development & Programming",
-                period: "2019 - Present",
-                description:
-                  "Self-learnt through online courses, documentation, and hands-on approach. Trying and learning strange languages.",
-              },
-            ].map((edu, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.8 + i * 0.1 }}
-                whileHover={{
-                  scale: 1.02,
-                  boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
-                }}
-                className="bg-coffee-100 dark:bg-white/5 rounded-lg p-6 border border-coffee-300 dark:border-white/10 cursor-default"
-              >
-                <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-3">
-                  <div>
-                    <h3 className="text-xl font-semibold text-coffee-900 dark:text-white">
-                      {edu.institution}
-                    </h3>
-                    <p className="text-coffee-600 dark:text-coffee-400 mt-1">{edu.degree}</p>
-                  </div>
-                  <span className="text-coffee-600 dark:text-coffee-400 font-medium mt-2 md:mt-0">
-                    {edu.period}
-                  </span>
-                </div>
-                <p className="text-coffee-700 dark:text-gray-300">{edu.description}</p>
-              </motion.div>
-            ))}
-          </div>
-        </motion.section>
-      </div>
+          <Section title="Experience">
+            <Ledger>
+              {experience.map((item) => (
+                <LedgerRow
+                  key={item.title}
+                  title={item.title}
+                  meta={item.period}
+                  description={item.description}
+                />
+              ))}
+            </Ledger>
+          </Section>
+
+          <Section title="Education">
+            <Ledger>
+              {education.map((item) => (
+                <LedgerRow
+                  key={item.institution}
+                  title={item.institution}
+                  meta={item.period}
+                  description={
+                    <>
+                      <span className="block text-ink">{item.degree}</span>
+                      {item.description}
+                    </>
+                  }
+                />
+              ))}
+            </Ledger>
+          </Section>
+        </Page>
+      </Reveal>
     </>
   );
 }
+
+// Render inside <Page> instead of the temporary legacy container (see Shell).
+AboutMe.usesPageContainer = true;

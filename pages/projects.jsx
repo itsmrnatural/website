@@ -1,145 +1,97 @@
-import { useState, useCallback } from "react";
-import swr from "@lib/swr";
-import Repositories from "@components/Repositories";
-import Pagination from "@components/Pagination";
+import { useState } from "react";
 import Seo from "@components/Seo";
+import Repositories, { FeaturedProjects } from "@components/Repositories";
+import { Page, PageHeader, Reveal, Section } from "@components/ui";
+import { featured, repoUrl } from "@config/featured";
+import { getRepositories } from "./api/repos";
 
-export default function Projects() {
-  const PAGE_SIZE = 6;
-  const [currentPage, setCurrentPage] = useState(1);
-  const [filteredCount, setFilteredCount] = useState(null);
+const REVALIDATE_SECONDS = 3600;
 
-  const featuredRepoNames = ["my-website", "c-problems"];
+/**
+ * Static page, regenerated at most once an hour. If GitHub fails:
+ *  - during `next build` (and in dev) the page is built with an honest error state and
+ *    regenerates after a minute, so the build never breaks;
+ *  - while serving, the error is rethrown so Next keeps the last good page.
+ */
+export async function getStaticProps() {
+  try {
+    const repos = await getRepositories();
+    return {
+      props: { repos, generatedAt: new Date().toISOString(), failed: false },
+      revalidate: REVALIDATE_SECONDS,
+    };
+  } catch (error) {
+    console.error("Projects: could not fetch repositories:", error);
 
-  const { data: _repositories, error, isValidating } = swr("/api/repos");
-  const repositories = _repositories || [];
-  const featuredRepos = repositories.filter((repo) => featuredRepoNames.includes(repo.name));
-  const regularRepos = repositories.filter((repo) => !featuredRepoNames.includes(repo.name));
-  const regularRepoCount = regularRepos.length;
+    const canKeepStalePage =
+      process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build";
+    if (canKeepStalePage) throw error;
 
-  const handleRepositoryFiltering = useCallback(({ count, resetPage }) => {
-    setFilteredCount(count);
-    if (resetPage) {
-      setCurrentPage(1);
-    }
-  }, []);
+    return { props: { repos: [], generatedAt: new Date().toISOString(), failed: true }, revalidate: 60 };
+  }
+}
 
-  const effectiveCount = filteredCount !== null ? filteredCount : regularRepoCount;
-  const totalPages = Math.max(1, Math.ceil(effectiveCount / PAGE_SIZE));
-  const safeCurrentPage = Math.min(currentPage, totalPages);
-  const startIndex = (safeCurrentPage - 1) * PAGE_SIZE;
-  const endIndex = startIndex + PAGE_SIZE;
+export default function Projects({ repos: initialRepos, generatedAt: initialGeneratedAt, failed }) {
+  // Set only by a successful "Retry"; until then the build-time props are the truth.
+  const [retried, setRetried] = useState(null);
+  const [retrying, setRetrying] = useState(false);
+  const [retryFailed, setRetryFailed] = useState(false);
 
-  /**
-   * Handles navigation to the previous page
-   */
-  const handlePreviousPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage(currentPage - 1);
+  const repos = retried ? retried.repos : initialRepos;
+  const generatedAt = retried ? retried.generatedAt : initialGeneratedAt;
+  const now = Date.parse(generatedAt);
+
+  let status = "ready";
+  if (retrying) status = "loading";
+  else if (!retried && (failed || retryFailed)) status = "error";
+
+  const retry = async () => {
+    setRetrying(true);
+    setRetryFailed(false);
+    try {
+      const response = await fetch("/api/repos");
+      if (!response.ok) throw new Error(`/api/repos returned ${response.status}`);
+      setRetried(await response.json());
+    } catch (error) {
+      console.error("Projects: retry failed:", error);
+      setRetryFailed(true);
+    } finally {
+      setRetrying(false);
     }
   };
 
-  /**
-   * Handles navigation to the next page
-   */
-  const handleNextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1);
-    }
-  };
+  const byName = new Map(repos.map((repo) => [repo.name, repo]));
+  const featuredProjects = featured.map((project) => ({
+    ...project,
+    url: repoUrl(project.name),
+    repo: byName.get(project.name) ?? null,
+  }));
+  const featuredNames = new Set(featured.map((project) => project.name));
+  const others = repos.filter((repo) => !featuredNames.has(repo.name));
 
   return (
     <>
       <Seo title="Projects" description="Explore my GitHub repositories and personal projects" />
 
-      <div className="py-6 md:py-8">
-        <div>
-          <h1 className="text-3xl md:text-4xl font-heading font-bold text-coffee-900 dark:text-white mb-3">
-            My Projects
-          </h1>
-          <p className="text-sm md:text-base text-coffee-600 dark:text-gray-400 mb-6">
-            Explore my open source repositories and personal projects
-          </p>
-        </div>
+      <Reveal>
+        <Page>
+          <PageHeader
+            title="My Projects"
+            description="Explore my open source repositories and personal projects"
+          />
 
-        {/* Loading state */}
-        {isValidating && repositories.length === 0 && (
-          <div className="flex items-center justify-center py-20">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-coffee-600 dark:border-white"></div>
-          </div>
-        )}
+          <Section title="Featured">
+            <FeaturedProjects projects={featuredProjects} now={now} />
+          </Section>
 
-        {/* Error state */}
-        {error && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900 rounded-lg p-4 my-4">
-            <p className="text-red-700 dark:text-red-300">
-              Failed to load repositories. Please try again later.
-            </p>
-          </div>
-        )}
-
-        {/* Empty state */}
-        {!isValidating && repositories.length === 0 && (
-          <div className="bg-coffee-100 dark:bg-neutral-800/20 rounded-lg p-8 text-center my-8">
-            <p className="text-xl text-coffee-900 dark:text-white">No projects found</p>
-            <p className="text-coffee-700 dark:text-neutral-400 mt-2">
-              Check back later for updates
-            </p>
-          </div>
-        )}
-
-        {/* Repository list */}
-        {repositories.length > 0 && (
-          <>
-            {/* Featured Section */}
-            {featuredRepos.length > 0 && (
-              <div className="mb-8">
-                <div className="flex items-center gap-2 mb-4">
-                  <h2 className="text-xl md:text-2xl font-heading font-bold text-coffee-900 dark:text-white">
-                    Featured Projects
-                  </h2>
-                  <div className="flex-1 h-px bg-coffee-300/60 dark:bg-white/10" />
-                </div>
-                <Repositories
-                  repositories={featuredRepos}
-                  startIndex={0}
-                  endIndex={featuredRepos.length}
-                  isFeatured={true}
-                />
-              </div>
-            )}
-
-            {/* Regular Repositories Section */}
-            {regularRepos.length > 0 && (
-              <>
-                {featuredRepos.length > 0 && (
-                  <div className="flex items-center gap-2 mb-4">
-                    <h2 className="text-xl md:text-2xl font-heading font-bold text-coffee-900 dark:text-white">
-                      All Projects
-                    </h2>
-                    <div className="flex-1 h-px bg-coffee-300/60 dark:bg-white/10" />
-                  </div>
-                )}
-                <Repositories
-                  repositories={regularRepos}
-                  startIndex={startIndex}
-                  endIndex={endIndex}
-                  isFeatured={false}
-                  onFilterChange={handleRepositoryFiltering}
-                />
-                {filteredCount > PAGE_SIZE && (
-                  <Pagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    handlePreviousPage={handlePreviousPage}
-                    handleNextPage={handleNextPage}
-                  />
-                )}
-              </>
-            )}
-          </>
-        )}
-      </div>
+          <Section title="All Projects">
+            <Repositories repos={others} now={now} status={status} onRetry={retry} />
+          </Section>
+        </Page>
+      </Reveal>
     </>
   );
 }
+
+// Render inside <Page> instead of the temporary legacy container (see Shell).
+Projects.usesPageContainer = true;

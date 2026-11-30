@@ -10,6 +10,7 @@ export { default as Menu } from "./Menu";
 export { default as Meta } from "./Meta";
 export { default as Page } from "./Page";
 export { default as PageHeader } from "./PageHeader";
+export { default as Reveal } from "./Reveal";
 export { default as Section } from "./Section";
 export { default as Select } from "./Select";
 export { LedgerSkeleton, Skeleton } from "./Skeleton";

@@ -1,21 +1,6 @@
 {
   "note": "Legacy token violations per file. Counts may only go down. Regenerate with `pnpm check:tokens --write` after migrating a file; delete the file's entry when it reaches zero.",
   "files": {
-    "pages/_error.js": {
-      "coffee": 12,
-      "dark": 11,
-      "palette": 3
-    },
-    "pages/404.jsx": {
-      "coffee": 9,
-      "dark": 8,
-      "palette": 1
-    },
-    "pages/aboutme.jsx": {
-      "coffee": 26,
-      "dark": 22,
-      "palette": 7
-    },
     "pages/blog/[id].jsx": {
       "coffee": 29,
       "dark": 27,
@@ -26,17 +11,6 @@
       "dark": 57,
       "palette": 46,
       "text-size": 2
-    },
-    "pages/index.jsx": {
-      "coffee": 49,
-      "dark": 35,
-      "palette": 8,
-      "radius": 1
-    },
-    "pages/projects.jsx": {
-      "coffee": 10,
-      "dark": 13,
-      "palette": 3
     },
     "src/components/BlogCard.js": {
       "coffee": 8,
@@ -49,17 +23,6 @@
       "dark": 6,
       "hex": 9,
       "text-size": 2
-    },
-    "src/components/Pagination.js": {
-      "coffee": 11,
-      "dark": 11
-    },
-    "src/components/Repositories.js": {
-      "coffee": 66,
-      "dark": 78,
-      "hex": 32,
-      "palette": 62,
-      "text-size": 10
     },
     "src/components/ScrollIndicator.js": {
       "coffee": 6,

@@ -27,6 +27,7 @@ import {
   Meta,
   Page,
   PageHeader,
+  Reveal,
   Section,
   Select,
   Skeleton,
@@ -200,15 +201,13 @@ function Sheet({ scope }) {
               </Page>
             </div>
           </Block>
-          <Block title="Shell">
-            <p className="text-body text-ink-muted">
-              Skip link, Header, <span className="font-mono text-meta text-ink">main#main</span>,
-              Footer. Migrated pages set{" "}
-              <span className="font-mono text-meta text-ink">
-                Component.usesPageContainer = true
-              </span>{" "}
-              and render their own <span className="font-mono text-meta text-ink">Page</span>.
-            </p>
+          <Block title="Reveal">
+            <Reveal>
+              <p className="text-body text-ink-muted">
+                One entry reveal per page: opacity and 8px over 240ms, CSS only. Wrap a page's{" "}
+                <span className="font-mono text-meta text-ink">Page</span> in it once.
+              </p>
+            </Reveal>
           </Block>
         </div>
       </Section>
