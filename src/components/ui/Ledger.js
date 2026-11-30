@@ -6,7 +6,7 @@ import Icon from "./Icon";
 export function Ledger({ className = "", children }) {
   return (
     // role="list" keeps list semantics in Safari/VoiceOver, which drops them when list-style is none.
-    <ul role="list" className={`divide-y divide-rule border-y border-rule ${className}`.trim()}>
+    <ul role="list" className={`divide-y divide-ink/10 ${className}`.trim()}>
       {children}
     </ul>
   );

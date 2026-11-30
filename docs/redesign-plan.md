@@ -233,12 +233,11 @@ Routes, slugs and nav labels stay exactly: `/`, `/projects`, `/aboutme`, `/blog`
   Blog) with sliding underline marker, theme toggle right. No collapse, no scale, no nav icons.
 - Mobile: same row + menu button opening a sheet of four large text links (Headless UI Dialog
   or Disclosure).
-- Socials leave the header for the footer and a Contact row on Home: one list, one place.
+- Socials leave the header for a Contact row on Home: one list, one place.
 - Route loading: 2px accent bar driven by router events replaces the overlay; no pointer-events
   hack. Scroll progress bar only on blog posts.
-- Footer: sign-off line, links from site config (incl. LeetCode and source), email, and a
-  "Verify me" row with GPG fingerprint + copy. Replace "Design rights reserved" with a plain
-  license and source note.
+- Footer: sign-off line, then one quiet row with the copyright, licence and source. Contact
+  links live once, on Home; the GPG "Verify me" row lives on About.
 - Remove the 7px frame and doubled containers.
 
 ### Home

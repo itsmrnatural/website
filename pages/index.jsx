@@ -1,6 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
+import {
+  ArrowRight,
+  Code,
+  DiscordLogo,
+  EnvelopeSimple,
+  GithubLogo,
+  LinkedinLogo,
+} from "@phosphor-icons/react";
+import LastFm from "@components/ui/icons/LastFm";
 import NowLine from "@components/NowLine";
 import Seo from "@components/Seo";
 import {
@@ -22,6 +30,17 @@ const portrait = "https://i.imgur.com/isKXF9Q.gif";
 
 const intro =
   "I had this interest in programming since I was 14 and now after 5 years, I still love to do this. Along the way I have picked up interests in things I might have not even thought of when I was younger. Like serious love for the indie music community, great appreciation for anime's and manga's way of storytelling, and a severe addiction to coffee.";
+
+const socialIcons = {
+  github: GithubLogo,
+  linkedin: LinkedinLogo,
+  discord: DiscordLogo,
+  lastfm: LastFm,
+  leetcode: Code,
+};
+
+// Contact is one list, one place. Source belongs next to the licence in the footer.
+const contacts = site.socials.filter((social) => social.id !== "source");
 
 const quote =
   "Having spent the whole last year at home, I have come to realize that I may not be the introvert I thought I was. Though I might not speak much when I am with friends, I do genuinely enjoy their company and the humour they bring to my life.";
@@ -144,17 +163,22 @@ export default function Home({ latestPost }) {
             <ul role="list" className="flex flex-wrap gap-3">
               <li>
                 <Button href={`mailto:${site.email}`} size="sm">
+                  <Icon as={EnvelopeSimple} size={16} />
                   {site.email}
                 </Button>
               </li>
-              {site.socials.map((social) => (
-                <li key={social.id}>
-                  <Button href={social.href} external size="sm">
-                    <span>{social.label}</span>
-                    <Icon as={ArrowUpRight} size={14} />
-                  </Button>
-                </li>
-              ))}
+              {contacts.map((social) => {
+                const SocialIcon = socialIcons[social.id];
+                return (
+                  <li key={social.id}>
+                    <Button href={social.href} external size="sm">
+                      {SocialIcon && <Icon as={SocialIcon} size={16} />}
+                      <span>{social.label}</span>
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </Button>
+                  </li>
+                );
+              })}
             </ul>
           </Section>
         </Page>

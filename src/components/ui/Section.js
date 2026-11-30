@@ -14,7 +14,13 @@ export default function Section({
   return (
     <section id={id} className={`space-y-5 ${className}`.trim()}>
       {(title || actionLabel || action) && (
-        <div className="flex items-baseline justify-between gap-4 border-b border-rule pb-3">
+        <div className="relative flex items-baseline justify-between gap-4 border-b border-rule pb-3">
+          {title && (
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-px left-0 h-0.5 w-10 bg-ink"
+            />
+          )}
           {title && (
             <h2 className="text-h2 font-semibold tracking-tight text-ink">{title}</h2>
           )}

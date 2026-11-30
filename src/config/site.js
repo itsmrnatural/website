@@ -59,6 +59,7 @@ export const site = {
     keyPath: "/public-key.asc",
     compactFingerprint: "92EA052E245766B4D8494D5B3D280550B702CBB9",
     keyUrl: "https://raw.githubusercontent.com/itsmrnatural/itsmrnatural/main/public-key.asc",
+    keyserver: "keys.openpgp.org",
     keyserverUrl:
       "https://keys.openpgp.org/search?q=92EA052E245766B4D8494D5B3D280550B702CBB9",
   },

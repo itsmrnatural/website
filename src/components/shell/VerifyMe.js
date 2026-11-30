@@ -3,34 +3,42 @@ import { ArrowSquareOut, Check, Copy, DownloadSimple } from "@phosphor-icons/rea
 import { Button, Icon } from "@components/ui";
 import { site } from "../../config/site";
 
+const shortKeyId = site.gpg.compactFingerprint.slice(-16);
+
+const importCommands = [
+  "# import from GitHub",
+  `curl ${site.gpg.keyUrl} | gpg --import`,
+  "",
+  "# or from the keyserver",
+  `gpg --keyserver ${site.gpg.keyserver} --recv-keys ${shortKeyId}`,
+].join("\n");
+
 /**
- * "Verify me": the GPG fingerprint with a copy button, plus the key download and keyserver
- * links. Everything comes from `site.gpg`. The copy button puts the compact fingerprint (no
- * spaces) on the clipboard, which is the form `gpg --recv-keys` expects.
+ * "Verify me": the GPG fingerprint with a copy button, the import commands, and the key
+ * download and keyserver links. Everything comes from `site.gpg`. The copy buttons put the
+ * compact fingerprint (no spaces) and the shell snippet on the clipboard. The heading and
+ * section framing belong to the page that renders it.
  */
-export default function VerifyMe({ titleId = "verify-me-title" }) {
-  const [copied, setCopied] = useState(false);
+export default function VerifyMe() {
+  const [copied, setCopied] = useState(null);
   const timerRef = useRef(null);
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
-  const copy = async () => {
+  const copy = async (text, field) => {
     try {
-      await navigator.clipboard.writeText(site.gpg.compactFingerprint);
-      setCopied(true);
+      await navigator.clipboard.writeText(text);
+      setCopied(field);
       clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => setCopied(false), 2000);
+      timerRef.current = setTimeout(() => setCopied(null), 2000);
     } catch {
-      // Clipboard can be blocked; the fingerprint is still selectable on screen.
+      // Clipboard can be blocked; the text is still selectable on screen.
     }
   };
 
   return (
-    <section aria-labelledby={titleId}>
-      <h2 id={titleId} className="text-lead font-semibold tracking-tight text-ink">
-        Verify me
-      </h2>
-      <p className="mt-1 max-w-measure text-ink-muted">
+    <div>
+      <p className="max-w-measure text-ink-muted">
         You can import my GPG key to verify my commits and encrypt messages to me.
       </p>
 
@@ -38,13 +46,14 @@ export default function VerifyMe({ titleId = "verify-me-title" }) {
         <span className="select-all break-all rounded-chip border border-rule bg-surface px-3 py-1.5 font-mono text-meta text-ink">
           {site.gpg.fingerprint}
         </span>
-        <Button size="sm" label="Copy fingerprint" onClick={copy}>
-          <Icon as={copied ? Check : Copy} size={16} />
-          {copied ? "Copied" : "Copy"}
+        <Button
+          size="sm"
+          label={copied === "fingerprint" ? "Copied fingerprint" : "Copy fingerprint"}
+          onClick={() => copy(site.gpg.compactFingerprint, "fingerprint")}
+        >
+          <Icon as={copied === "fingerprint" ? Check : Copy} size={16} />
+          {copied === "fingerprint" ? "Copied" : "Copy"}
         </Button>
-        <span role="status" className="sr-only">
-          {copied ? "Fingerprint copied to clipboard" : ""}
-        </span>
       </div>
 
       {/* -ml-3 cancels the ghost buttons' left padding so their text lines up with the content above */}
@@ -58,7 +67,24 @@ export default function VerifyMe({ titleId = "verify-me-title" }) {
           View on keyserver
           <span className="sr-only"> (opens in a new tab)</span>
         </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          label={copied === "commands" ? "Copied import commands" : "Copy import commands"}
+          onClick={() => copy(importCommands, "commands")}
+        >
+          <Icon as={copied === "commands" ? Check : Copy} size={16} />
+          {copied === "commands" ? "Copied" : "Copy import commands"}
+        </Button>
       </div>
-    </section>
+
+      <span role="status" className="sr-only">
+        {copied === "fingerprint"
+          ? "Fingerprint copied to clipboard"
+          : copied === "commands"
+          ? "Import commands copied to clipboard"
+          : ""}
+      </span>
+    </div>
   );
 }

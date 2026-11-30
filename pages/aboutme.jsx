@@ -1,4 +1,5 @@
 import Seo from "@components/Seo";
+import VerifyMe from "@components/shell/VerifyMe";
 import { Ledger, LedgerRow, Page, PageHeader, Reveal, Section } from "@components/ui";
 
 const intro =
@@ -88,6 +89,10 @@ export default function AboutMe() {
                 />
               ))}
             </Ledger>
+          </Section>
+
+          <Section title="Verify me">
+            <VerifyMe />
           </Section>
         </Page>
       </Reveal>
