@@ -33,6 +33,56 @@ import {
   Toast,
 } from "@components/ui";
 import LastFm from "@components/ui/icons/LastFm";
+import { NowLineView } from "@components/NowLine";
+import Footer from "@components/shell/Footer";
+import Header from "@components/shell/Header";
+import { PresenceStatusView } from "@components/shell/PresenceStatus";
+import { RouteBarView } from "@components/shell/RouteBar";
+import { ThemeToggleView } from "@components/shell/ThemeToggle";
+
+// Presence states for the Now line and footer status, so every state is reviewable offline.
+const presenceStates = [
+  {
+    title: "Playing",
+    presence: {
+      status: "ready",
+      discordStatus: "online",
+      spotify: { song: "Windowlicker", artist: "Aphex Twin", url: "https://open.spotify.com" },
+    },
+  },
+  {
+    title: "Playing, long title",
+    presence: {
+      status: "ready",
+      discordStatus: "online",
+      spotify: {
+        song: "A very long track title that has to be cut off at the edge of its line",
+        artist: "An artist with a similarly generous name",
+        url: null,
+      },
+    },
+  },
+  {
+    title: "Online, nothing playing",
+    presence: { status: "ready", discordStatus: "online", spotify: null },
+  },
+  {
+    title: "Idle",
+    presence: { status: "ready", discordStatus: "idle", spotify: null },
+  },
+  {
+    title: "Offline",
+    presence: { status: "ready", discordStatus: "offline", spotify: null },
+  },
+  {
+    title: "Lanyard unreachable (falls back to the offline line)",
+    presence: { status: "unavailable", discordStatus: "offline", spotify: null },
+  },
+  {
+    title: "Loading (the line is reserved but empty)",
+    presence: { status: "loading", discordStatus: "offline", spotify: null },
+  },
+];
 
 /**
  * /kit: every token and primitive, in both modes at once, for reviewing a change.
@@ -316,6 +366,55 @@ function Sheet({ scope }) {
         </div>
       </Section>
 
+      <Section title="Shell">
+        <div className="space-y-8">
+          <Block title="Header · links collapse into the menu below md; the toggle is always there">
+            <div className="rounded-control border border-rule">
+              <Header sticky={false} activeHref="/projects" />
+            </div>
+          </Block>
+          <Block title="Theme toggle · light selected, dark selected">
+            <div className="flex flex-wrap items-center gap-6">
+              <ThemeToggleView theme="light" onSelect={() => {}} />
+              <ThemeToggleView theme="dark" onSelect={() => {}} />
+            </div>
+          </Block>
+          <Block title="Route bar · 15%, 60%, 100%">
+            <div className="space-y-3">
+              {[0.15, 0.6, 1].map((progress) => (
+                <div key={progress} className="h-0.5 bg-rule">
+                  <RouteBarView progress={progress} visible />
+                </div>
+              ))}
+            </div>
+          </Block>
+          <Block title="Now line · every state">
+            <div className="space-y-4">
+              {presenceStates.map(({ title, presence }) => (
+                <div key={title} className="space-y-1">
+                  <p className="text-meta text-ink-muted">{title}</p>
+                  <NowLineView presence={presence} />
+                </div>
+              ))}
+            </div>
+          </Block>
+          <Block title="Footer Discord status · online, idle, offline, unknown">
+            <div className="flex flex-wrap gap-x-8 gap-y-2">
+              {[presenceStates[2], presenceStates[3], presenceStates[4], presenceStates[5]].map(
+                ({ title, presence }) => (
+                  <PresenceStatusView key={title} presence={presence} />
+                ),
+              )}
+            </div>
+          </Block>
+          <Block title="Footer">
+            <div className="rounded-control border border-rule">
+              <Footer />
+            </div>
+          </Block>
+        </div>
+      </Section>
+
       <Section title="Error screen">
         <div className="rounded-control border border-rule px-6">
           <ErrorScreen code="404" onRetry={() => {}} />
@@ -326,9 +425,14 @@ function Sheet({ scope }) {
 }
 
 function Panel({ mode, children }) {
+  // The dark panel mirrors the light one visually. Hide it from assistive tech so
+  // /kit does not expose two copies of every landmark and control.
+  const hidden = mode === "dark";
   return (
     <section
       aria-label={`${mode} mode`}
+      aria-hidden={hidden || undefined}
+      inert={hidden || undefined}
       className={`${mode} bg-paper text-ink rounded-control border border-rule p-6 sm:p-8`}
     >
       <h2 className="mb-10 font-mono text-meta uppercase tracking-wider text-ink-muted">

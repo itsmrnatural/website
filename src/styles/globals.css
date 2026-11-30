@@ -106,6 +106,16 @@
   --duration-slow: 320ms;
 }
 
+/* The sticky header is exactly this tall and never changes height. */
+:root {
+  --header-height: 3.5rem;
+}
+
+html {
+  /* Keeps a focused element or an in-page anchor clear of the sticky header. */
+  scroll-padding-top: calc(var(--header-height) + 1rem);
+}
+
 @utility duration-fast {
   transition-duration: var(--duration-fast);
 }
@@ -187,6 +197,50 @@ body {
   background-size: 6px 1px;
   background-repeat: repeat-x;
   background-position: 0 center;
+}
+
+/*
+ * Now-line equalizer: the only infinite animation on the site. It runs only while a
+ * track is playing (the component adds .is-playing) and never under reduced motion,
+ * where the bars stay at three fixed heights.
+ */
+.eq-bar {
+  transform-origin: bottom;
+}
+
+.eq-bar:nth-child(1) {
+  transform: scaleY(0.55);
+}
+
+.eq-bar:nth-child(2) {
+  transform: scaleY(1);
+}
+
+.eq-bar:nth-child(3) {
+  transform: scaleY(0.7);
+}
+
+@keyframes eq-bounce {
+  from {
+    transform: scaleY(0.3);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-playing .eq-bar {
+    animation: eq-bounce 900ms ease-in-out infinite alternate;
+  }
+
+  .is-playing .eq-bar:nth-child(2) {
+    animation-delay: -300ms;
+  }
+
+  .is-playing .eq-bar:nth-child(3) {
+    animation-delay: -600ms;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

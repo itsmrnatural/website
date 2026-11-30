@@ -402,6 +402,8 @@ emoji/illustration, fix the Link, offer real exits to Home, Projects and Blog.
     workflow uploads `./out` but the app has no static export; the CI step guards deploys from
     `main` only, since no pull-request workflow exists.
 - [ ] Phase 2 — header, footer, Now line, route bar
+  - Shell work is ready for integration.
+    Not ticked until it has been merged and the build, lint and verify checks pass.
 - [ ] Phase 3 — Home, Projects, About, Blog index, Blog post, errors
 - [ ] Phase 4 — a11y, perf, screenshots, design review
 
