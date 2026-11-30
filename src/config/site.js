@@ -47,8 +47,16 @@ export const site = {
       href: "https://github.com/itsmrnatural/website",
     },
   ],
+  // One line in the footer. Edit freely; it is the only place this text lives.
+  signOff: "Thanks for stopping by. Go refill your coffee.",
+  license: {
+    name: "ISC",
+    url: "https://github.com/itsmrnatural/website/blob/main/LICENSE",
+  },
   gpg: {
     fingerprint: "92EA 052E 2457 66B4 D849 4D5B 3D28 0550 B702 CBB9",
+    // The key file served from /public (the footer's download link).
+    keyPath: "/public-key.asc",
     compactFingerprint: "92EA052E245766B4D8494D5B3D280550B702CBB9",
     keyUrl: "https://raw.githubusercontent.com/itsmrnatural/itsmrnatural/main/public-key.asc",
     keyserverUrl:

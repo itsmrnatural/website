@@ -4,9 +4,9 @@ import "../src/styles/prose.css";
 // applies the variable classes to <html>.
 import "../src/lib/fonts";
 import Head from "next/head";
-import { useRouter } from "next/router";
-import { useEffect } from "react";
+import { MotionConfig } from "framer-motion";
 import { ThemeProvider } from "../src/lib/ThemeContext";
+import RouteBar from "../src/components/shell/RouteBar";
 import Shell from "../src/components/shell/Shell";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
@@ -20,29 +20,25 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
  * @returns {JSX.Element} The application wrapper
  */
 function MyApp({ Component, pageProps }) {
-  const router = useRouter();
-
-  // Prefetch the main routes so navigation feels instant
-  useEffect(() => {
-    router.prefetch("/");
-    router.prefetch("/aboutme");
-    router.prefetch("/projects");
-    router.prefetch("/blog");
-  }, [router]);
-
+  // No manual prefetching: the header's <Link>s are always in view, and Next prefetches them.
   return (
     <ThemeProvider>
-      <Head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      </Head>
-      {/* A page can opt out of the shell with `Page.getLayout = (page) => page` (used by /kit). */}
-      {Component.getLayout ? (
-        Component.getLayout(<Component {...pageProps} />)
-      ) : (
-        <Shell usesPageContainer={Component.usesPageContainer}>
-          <Component {...pageProps} />
-        </Shell>
-      )}
+      {/* Every Framer Motion animation honours prefers-reduced-motion (transforms and layout
+          animations are skipped; opacity still fades). */}
+      <MotionConfig reducedMotion="user">
+        <Head>
+          <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        </Head>
+        <RouteBar />
+        {/* A page can opt out of the shell with `Page.getLayout = (page) => page` (used by /kit). */}
+        {Component.getLayout ? (
+          Component.getLayout(<Component {...pageProps} />)
+        ) : (
+          <Shell usesPageContainer={Component.usesPageContainer}>
+            <Component {...pageProps} />
+          </Shell>
+        )}
+      </MotionConfig>
       <Analytics />
       <SpeedInsights />
     </ThemeProvider>
