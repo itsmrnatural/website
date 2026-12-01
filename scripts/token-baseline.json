@@ -16,11 +16,6 @@
       "dark": 22,
       "palette": 7
     },
-    "pages/blog/[id].jsx": {
-      "coffee": 29,
-      "dark": 27,
-      "text-size": 4
-    },
     "pages/blog/index.jsx": {
       "coffee": 54,
       "dark": 57,
@@ -37,18 +32,6 @@
       "coffee": 10,
       "dark": 13,
       "palette": 3
-    },
-    "src/components/BlogCard.js": {
-      "coffee": 8,
-      "dark": 9,
-      "palette": 1,
-      "text-size": 2
-    },
-    "src/components/CodeBlock.js": {
-      "coffee": 2,
-      "dark": 6,
-      "hex": 9,
-      "text-size": 2
     },
     "src/components/Footer.js": {
       "coffee": 13,
@@ -77,10 +60,6 @@
       "hex": 32,
       "palette": 62,
       "text-size": 10
-    },
-    "src/components/ScrollIndicator.js": {
-      "coffee": 6,
-      "dark": 3
     },
     "src/components/ThemeToggle.js": {
       "coffee": 7,

@@ -1,97 +1,128 @@
-import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import Image from "next/image";
 import { MDXRemote } from "next-mdx-remote";
 import { serialize } from "next-mdx-remote/serialize";
-import { getAllPosts, getPostBySlug } from "@lib/mdx";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
-import Giscus from "@giscus/react";
-import { useTheme } from "@lib/ThemeContext";
-import CodeBlock from "@components/CodeBlock";
+import { ArrowLeft } from "@phosphor-icons/react";
 import Seo from "@components/Seo";
-import { useEffect, useState } from "react";
-import { ListBullets } from "@phosphor-icons/react";
-import Icon from "@components/ui/Icon";
+import ReadingProgress from "@components/ReadingProgress";
+import { mdxComponents } from "@components/mdx";
+import { Toc, TocInline, useActiveHeading } from "@components/mdx/Toc";
+import { Button, Chip, Icon, Meta, Page, Reveal } from "@components/ui";
+import { formatPostDate, getAllPosts, getPostBySlug, rehypeCollectHeadings } from "@lib/mdx";
+import { useTheme } from "@lib/ThemeContext";
 
-// MDX Components
-const components = {
-  // Custom code block with copy button
-  pre: (props) => <CodeBlock {...props} />,
-  // Custom link styling
-  a: (props) => (
-    <a
-      {...props}
-      className="text-coffee-600 dark:text-coffee-300 hover:text-coffee-700 dark:hover:text-coffee-200 underline"
-    />
-  ),
-};
-
-// Helper: simple hash to pick gradient deterministically (same as BlogCard)
-const hashString = (str) => {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) {
-    h = (h << 5) - h + str.charCodeAt(i);
-    h |= 0;
-  }
-  return Math.abs(h);
-};
-
-const gradients = [
-  "bg-gradient-to-br from-pink-200 via-red-200 to-yellow-200",
-  "bg-gradient-to-br from-green-200 via-teal-200 to-blue-200",
-  "bg-gradient-to-br from-purple-200 via-pink-200 to-orange-200",
-  "bg-gradient-to-br from-indigo-200 via-blue-200 to-teal-200",
-  "bg-gradient-to-br from-amber-200 via-yellow-200 to-orange-200",
-];
+// Loaded only once the comments are near the viewport, and never on the server.
+const Giscus = dynamic(() => import("@giscus/react"), { ssr: false });
 
 /**
- * Individual blog post page component
- * @param {Object} props - Component props
- * @param {Object} props.post - Blog post metadata
- * @param {Object} props.mdxSource - Serialized MDX content
- * @returns {JSX.Element} The blog post detail page
+ * The post header, which is also the cover: a flat panel generated from the frontmatter
+ * (first tag, date, title). pages/api/og.jsx draws the same cover as an image for link previews.
  */
-export default function BlogPost({ post, mdxSource, headings }) {
+function PostHeader({ post }) {
+  const [firstTag, ...otherTags] = post.tags;
+
+  return (
+    <header className="space-y-6 rounded-control border border-rule bg-surface p-6 sm:p-8">
+      <div className="flex items-start justify-between gap-4">
+        <Meta>
+          {firstTag && <>{firstTag} · </>}
+          <time dateTime={post.date}>{post.dateLabel}</time>
+        </Meta>
+        {post.emoji && (
+          <span aria-hidden="true" className="text-lead leading-none">
+            {post.emoji}
+          </span>
+        )}
+      </div>
+
+      <h1 className="text-display font-bold tracking-tight text-ink text-balance">
+        {post.title}
+      </h1>
+
+      <div className="space-y-3">
+        <Meta>
+          {post.author} · {post.readingTime}
+        </Meta>
+        {otherTags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {otherTags.map((tag) => (
+              <Chip key={tag}>{tag}</Chip>
+            ))}
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
+
+/** Giscus comments, loaded when the reader gets close, in the site's theme. */
+function Comments() {
   const { theme } = useTheme();
-  const [activeId, setActiveId] = useState("");
+  const [near, setNear] = useState(false);
+  const section = useRef(null);
 
   useEffect(() => {
+    const element = section.current;
+    if (!element) return undefined;
+
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-80px 0px -80% 0px" }
-    );
-
-    const timer = setTimeout(() => {
-      const headingElements = document.querySelectorAll("article h2, article h3, article h4, article h5");
-      headingElements.forEach((heading) => {
-        if (heading.id) {
-          observer.observe(heading);
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNear(true);
+          observer.disconnect();
         }
-      });
-    }, 0);
-
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, [post]);
-
-  if (!post) {
-    return (
-      <div className="py-20 px-5">
-        <div className="max-w-3xl mx-auto">
-          <p className="text-center text-coffee-700 dark:text-white/70">Post not found</p>
-        </div>
-      </div>
+      },
+      { rootMargin: "600px 0px" }
     );
-  }
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section ref={section} aria-labelledby="comments-heading" className="border-t border-rule pt-10">
+      <h2 id="comments-heading" className="text-h2 font-semibold tracking-tight text-ink">
+        Comments
+      </h2>
+      <div className="mt-6 min-h-40">
+        {near && (
+          <Giscus
+            repo="itsmrnatural/website"
+            repoId="R_kgDOThnGoA"
+            category="General"
+            categoryId="DIC_kwDOThnGoM4DB02i"
+            mapping="pathname"
+            strict="0"
+            reactionsEnabled="1"
+            emitMetadata="0"
+            inputPosition="top"
+            theme={theme === "dark" ? "transparent_dark" : "light"}
+            lang="en"
+            loading="lazy"
+          />
+        )}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Individual blog post page.
+ * At xl and up: sidenotes in the left margin, a 65ch column, the table of contents on the
+ * right. Below xl: one column, the table of contents folded into a disclosure, sidenotes inline.
+ * @param {Object} props
+ * @param {Object} props.post - Post metadata (no body)
+ * @param {Object} props.mdxSource - Serialized MDX
+ * @param {Array} props.headings - h2 to h5 headings: { id, text, level }
+ */
+export default function BlogPost({ post, mdxSource, headings }) {
+  const activeId = useActiveHeading(headings);
+  const showToc = headings.length >= 2;
 
   return (
     <>
@@ -99,182 +130,58 @@ export default function BlogPost({ post, mdxSource, headings }) {
         title={post.title}
         description={post.preview}
         path={`/blog/${post.slug}`}
+        image={post.image || `/api/og?slug=${post.slug}`}
         type="article"
       />
-      <div className="py-20 px-5">
-        <div className="max-w-7xl mx-auto flex gap-8">
-          {/* Left spacer */}
-          <div className="hidden xl:block flex-1"></div>
+      <ReadingProgress />
 
-          {/* Main Content - Centered */}
-          <div className="max-w-3xl flex-shrink-0 w-full">
-            {/* Back Button */}
-            <div className="mb-6">
-              <Link
-                href="/blog"
-                className="inline-block bg-coffee-200 dark:bg-white/10 hover:bg-coffee-300 dark:hover:bg-white/20 text-coffee-900 dark:text-white text-sm px-4 py-2 rounded-lg transition-colors"
-              >
-                ← Back to Blog
-              </Link>
-            </div>
-
-            {/* Banner Image or Emoji Gradient */}
-            {post.image ? (
-              <div className="w-full h-64 relative rounded-lg mb-8 border border-coffee-300 dark:border-white/10 overflow-hidden">
-                <img
-                  alt={post.title}
-                  src={post.image}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-black/10 to-black/30"></div>
+      <Reveal>
+        <Page width="post">
+          <div className="mx-auto w-full max-w-measure xl:grid xl:max-w-none xl:grid-cols-[minmax(0,1fr)_minmax(0,65ch)_minmax(0,1fr)] xl:gap-x-10">
+            <article className="space-y-8 xl:col-start-2">
+              <div className="space-y-6">
+                <Button href="/blog" variant="ghost" size="sm" className="-ml-3">
+                  <Icon as={ArrowLeft} size={14} />
+                  Back to Blog
+                </Button>
+                <PostHeader post={post} />
               </div>
-            ) : (
-              (() => {
-                const key = post.slug || post.title || "default";
-                const grad = gradients[hashString(key.toString()) % gradients.length];
-                const emoji = post.emoji || "✍️";
-                return (
-                  <div className={`w-full h-64 rounded-lg mb-8 border border-coffee-300 dark:border-white/10 ${grad} relative overflow-hidden`}>
-                    {/* Large faint background emoji - tilted on the right, overflowing */}
-                    <div className="absolute -right-8 top-1/2 -translate-y-1/2 opacity-15 dark:opacity-8">
-                      <span
-                        className="text-[16rem] md:text-[20rem] block transform rotate-12"
-                        aria-hidden="true"
-                        style={{ filter: "blur(2px)" }}
-                      >
-                        {emoji}
-                      </span>
-                    </div>
 
-                    {/* Small solid foreground emoji - bottom left */}
-                    <div className="absolute bottom-4 left-4">
-                      <span className="text-6xl md:text-7xl drop-shadow-lg" aria-hidden="true">
-                        {emoji}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })()
-            )}
+              {post.image && (
+                <figure className="relative aspect-[2/1] overflow-hidden rounded-control border border-rule">
+                  <Image
+                    src={post.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1280px) 65ch, 100vw"
+                    className="object-cover"
+                  />
+                </figure>
+              )}
 
-            {/* Blog Post Header */}
-            <article>
-              <header className="mb-8">
-                <h1 className="text-4xl md:text-5xl font-heading font-bold text-coffee-900 dark:text-white mb-4">
-                  {post.title}
-                </h1>
-
-                <div className="flex flex-wrap items-center gap-2 text-sm text-coffee-600 dark:text-white/50 mb-3">
-                  <time>{new Date(post.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</time>
-                  <span>•</span>
-                  <span>{post.author}</span>
-                  <span>•</span>
-                  <span>{post.readingTime}</span>
+              {showToc && (
+                <div className="xl:hidden">
+                  <TocInline headings={headings} activeId={activeId} />
                 </div>
+              )}
 
-                {/* Tags */}
-                {post.tags && post.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {post.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-2 py-0.5 text-xs font-medium bg-coffee-200 dark:bg-white/10 text-coffee-700 dark:text-white/70 rounded"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </header>
-
-              {/* MDX Content */}
-              <div className="prose max-w-none mb-12 prose-compact">
-                <MDXRemote {...mdxSource} components={components} />
+              <div className="post-body">
+                <MDXRemote {...mdxSource} components={mdxComponents} />
               </div>
             </article>
 
-            {/* Comments Section */}
-            <div className="mt-12 pt-8 border-t-2 border-coffee-300 dark:border-white/10">
-              <h2 className="text-2xl font-subheading font-bold text-coffee-900 dark:text-white mb-6">
-                Comments
-              </h2>
-              <Giscus
-                repo="itsmrnatural/website"
-                repoId="R_kgDOThnGoA"
-                category="General"
-                categoryId="DIC_kwDOThnGoM4DB02i"
-                mapping="pathname"
-                strict="0"
-                reactionsEnabled="1"
-                emitMetadata="0"
-                inputPosition="top"
-                theme={theme === "dark" ? "transparent_dark" : "light"}
-                lang="en"
-                loading="lazy"
-              />
+            {showToc && (
+              <aside className="hidden xl:col-start-3 xl:row-start-1 xl:block">
+                <Toc headings={headings} activeId={activeId} />
+              </aside>
+            )}
+
+            <div className="mt-14 xl:col-start-2">
+              <Comments />
             </div>
           </div>
-
-          {/* Table of Contents Sidebar */}
-          {headings.length > 0 && (
-            <aside className="hidden xl:block w-60 flex-shrink-0">
-              <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto scrollbar-thin">
-                <nav className="bg-coffee-50/80 dark:bg-white/[0.03] backdrop-blur-sm rounded-lg p-3.5 border border-coffee-200 dark:border-white/10">
-                  <h3 className="text-[0.7rem] font-subheading font-semibold text-coffee-600 dark:text-white/60 uppercase tracking-wider mb-2.5 pb-2 border-b border-coffee-200 dark:border-white/10 flex items-center gap-1.5">
-                    <Icon as={ListBullets} size={11} className="text-coffee-400 dark:text-white/40" />
-                    On This Page
-                  </h3>
-                  <ul className="space-y-0.5 toc-list">
-                    {headings.map((heading) => {
-                      // Calculate indentation based on heading level
-                      const indentClass =
-                        heading.level === 2
-                          ? ""
-                          : heading.level === 3
-                          ? "ml-3 toc-child"
-                          : heading.level === 4
-                          ? "ml-6 toc-child"
-                          : heading.level === 5
-                          ? "ml-9 toc-child"
-                          : "";
-
-                      return (
-                        <li key={heading.id} className={indentClass}>
-                          <a
-                            href={`#${heading.id}`}
-                            className={`text-[0.775rem] leading-snug block py-1 px-2 rounded transition-all break-words border-l-2 ${
-                              activeId === heading.id
-                                ? "bg-coffee-200/60 dark:bg-white/10 text-coffee-900 dark:text-white font-medium border-coffee-500 dark:border-coffee-400"
-                                : "text-coffee-600 dark:text-white/50 hover:text-coffee-800 dark:hover:text-white/80 hover:bg-coffee-100/50 dark:hover:bg-white/5 border-transparent hover:border-coffee-300 dark:hover:border-white/20"
-                            }`}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              const element = document.getElementById(heading.id);
-                              if (element) {
-                                const headerOffset = 100; // Account for sticky header
-                                const elementPosition = element.getBoundingClientRect().top;
-                                const offsetPosition =
-                                  elementPosition + window.pageYOffset - headerOffset;
-
-                                window.scrollTo({
-                                  top: offsetPosition,
-                                  behavior: "smooth",
-                                });
-                              }
-                            }}
-                          >
-                            {heading.text}
-                          </a>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </nav>
-              </div>
-            </aside>
-          )}
-        </div>
-      </div>
+        </Page>
+      </Reveal>
     </>
   );
 }
@@ -286,12 +193,8 @@ export default function BlogPost({ post, mdxSource, headings }) {
 export async function getStaticPaths() {
   const posts = getAllPosts();
 
-  const paths = posts.map((post) => ({
-    params: { id: post.slug },
-  }));
-
   return {
-    paths,
+    paths: posts.map((post) => ({ params: { id: post.slug } })),
     fallback: false,
   };
 }
@@ -299,38 +202,35 @@ export async function getStaticPaths() {
 /**
  * Get static props for a specific blog post
  * @param {Object} context - Next.js context
- * @returns {Object} Props containing post data and MDX source
+ * @returns {Object} Props containing post data, MDX source and headings
  */
-function extractHeadings(content) {
-  const headingRegex = /^(#{2,5})\s+(.+)$/gm;
-  const headings = [];
-  let match;
-  while ((match = headingRegex.exec(content)) !== null) {
-    const text = match[2].trim().replace(/[<>]/g, "");
-    const id = text
-      .toLowerCase()
-      .replace(/[^\w\s-]/g, "")
-      .replace(/\s+/g, "-")
-      .replace(/-+/g, "-")
-      .replace(/^-|-$/g, "");
-    headings.push({ id, text, level: match[1].length });
-  }
-  return headings;
-}
-
 export async function getStaticProps({ params }) {
   const post = getPostBySlug(params.id);
 
   if (!post) {
-    return {
-      notFound: true,
-    };
+    return { notFound: true };
   }
+
+  // Filled by rehypeCollectHeadings while the MDX is compiled, so the table of contents uses
+  // exactly the ids that end up in the page.
+  const headings = [];
 
   const mdxSource = await serialize(post.content, {
     mdxOptions: {
       remarkPlugins: [remarkGfm],
-      rehypePlugins: [rehypeHighlight, rehypeSlug, rehypeAutolinkHeadings],
+      rehypePlugins: [
+        rehypeHighlight, // highlighting happens here, once, not in the browser
+        rehypeSlug,
+        [rehypeCollectHeadings, headings],
+        [
+          rehypeAutolinkHeadings,
+          {
+            behavior: "append",
+            properties: { className: ["heading-anchor"], ariaLabel: "Link to this section" },
+            content: { type: "text", value: "#" },
+          },
+        ],
+      ],
     },
     parseFrontmatter: false,
     scope: {},
@@ -342,6 +242,7 @@ export async function getStaticProps({ params }) {
         slug: post.slug,
         title: post.title,
         date: post.date,
+        dateLabel: formatPostDate(post.date),
         author: post.author,
         image: post.image,
         emoji: post.emoji,
@@ -350,7 +251,10 @@ export async function getStaticProps({ params }) {
         readingTime: post.readingTime,
       },
       mdxSource,
-      headings: extractHeadings(post.content),
+      headings,
     },
   };
 }
+
+// Render inside <Page> instead of the temporary legacy container (see Shell).
+BlogPost.usesPageContainer = true;
