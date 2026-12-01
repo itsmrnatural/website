@@ -1,23 +1,6 @@
 @import "tailwindcss";
 
 /*
- * Legacy coffee palette. Kept only while the pages are migrated in Phase 3.
- * New code must use the semantic tokens below.
- */
-@theme {
-  --color-coffee-50: #faf8f5;
-  --color-coffee-100: #f5f0e8;
-  --color-coffee-200: #e8dcc8;
-  --color-coffee-300: #d4c4a8;
-  --color-coffee-400: #b8a080;
-  --color-coffee-500: #8b6f47;
-  --color-coffee-600: #6d5634;
-  --color-coffee-700: #4a3a24;
-  --color-coffee-800: #352a1a;
-  --color-coffee-900: #1f1a12;
-}
-
-/*
  * Semantic design tokens (docs/redesign-plan.md, "The system").
  *
  * Utilities compile to the runtime variables below, so a component writes
@@ -42,12 +25,9 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
 
-  /* Two families. font-heading / font-subheading are legacy aliases for pages
-     that have not been migrated yet; delete them in Phase 3. */
+  /* Two families: Karla for text, JetBrains Mono for meta. */
   --font-sans: var(--font-karla), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-heading: var(--font-karla), ui-sans-serif, system-ui, sans-serif;
-  --font-subheading: var(--font-karla), ui-sans-serif, system-ui, sans-serif;
 
   /* Five type steps: meta, body, lead, h2, display. No arbitrary text-[..]. */
   --text-meta: 0.8125rem;
@@ -65,9 +45,10 @@
   --radius-chip: 4px;
   --radius-control: 8px;
 
-  /* Two widths: wide for lists, measure for reading. */
+  /* Three widths: wide for lists, measure for reading, post for a blog post with margins. */
   --container-wide: 64rem;
   --container-measure: 65ch;
+  --container-post: 72rem;
 
   --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -127,12 +108,6 @@ html {
 @utility duration-slow {
   transition-duration: var(--duration-slow);
 }
-
-/* Kept for the few legacy files that still pair dark: variants. New code does not. */
-@variant dark (&:where(.dark, .dark *));
-
-@plugin "@tailwindcss/typography";
-
 
 /* Page canvas follows the semantic tokens */
 html {
