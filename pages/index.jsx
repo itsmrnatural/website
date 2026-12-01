@@ -25,8 +25,9 @@ import { featured, repoUrl } from "@config/featured";
 import { site } from "@config/site";
 import { getAllPosts } from "@lib/mdx";
 
-// Third-party for now (the plan wants a self-hosted avatar); the owner supplies the file.
-const portrait = "https://i.imgur.com/isKXF9Q.gif";
+// Self-hosted still from the owner's old imgur avatar, so the page no longer waits on a
+// 1.1MB third-party GIF. Swap public/avatar.webp when the owner has a better picture.
+const portrait = "/avatar.webp";
 
 const intro =
   "I had this interest in programming since I was 14 and now after 5 years, I still love to do this. Along the way I have picked up interests in things I might have not even thought of when I was younger. Like serious love for the indie music community, great appreciation for anime's and manga's way of storytelling, and a severe addiction to coffee.";
@@ -109,8 +110,8 @@ export default function Home({ latestPost }) {
             <Image
               alt="Dhananjay's profile picture"
               src={portrait}
-              width={96}
-              height={96}
+              width={192}
+              height={192}
               sizes="96px"
               className="h-20 w-20 shrink-0 rounded-full border border-rule bg-surface object-cover sm:h-24 sm:w-24"
             />
