@@ -93,5 +93,3 @@ export default function Projects({ repos: initialRepos, generatedAt: initialGene
   );
 }
 
-// Render inside <Page> instead of the temporary legacy container (see Shell).
-Projects.usesPageContainer = true;

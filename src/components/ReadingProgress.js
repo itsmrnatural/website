@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
  * Reading progress: a 2px bar at the top of the window, filled by how far through the
  * article the reader is. Mounted only on blog posts (it used to be in _app, on every page).
  *
- * No framer-motion and no React state: a passive scroll listener, throttled with
+ * No motion library and no React state: a passive scroll listener, throttled with
  * requestAnimationFrame, writes the transform straight to the element.
  *
  * @param {Object} props

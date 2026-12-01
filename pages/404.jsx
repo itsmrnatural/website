@@ -23,5 +23,3 @@ export default function NotFound() {
   );
 }
 
-// Render inside <Page> instead of the temporary legacy container (see Shell).
-NotFound.usesPageContainer = true;

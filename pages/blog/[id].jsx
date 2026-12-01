@@ -257,5 +257,3 @@ export async function getStaticProps({ params }) {
   };
 }
 
-// Render inside <Page> instead of the temporary legacy container (see Shell).
-BlogPost.usesPageContainer = true;

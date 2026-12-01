@@ -100,5 +100,3 @@ export default function AboutMe() {
   );
 }
 
-// Render inside <Page> instead of the temporary legacy container (see Shell).
-AboutMe.usesPageContainer = true;

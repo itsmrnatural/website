@@ -48,7 +48,5 @@ ErrorPage.getInitialProps = ({ res, err }) => {
   return { statusCode };
 };
 
-// Render inside <Page> instead of the temporary legacy container (see Shell).
-ErrorPage.usesPageContainer = true;
 
 export default ErrorPage;

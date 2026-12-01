@@ -188,5 +188,3 @@ export default function Home({ latestPost }) {
   );
 }
 
-// Render inside <Page> instead of the temporary legacy container (see Shell).
-Home.usesPageContainer = true;
