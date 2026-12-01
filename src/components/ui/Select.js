@@ -2,12 +2,21 @@ import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from "@headless
 import { CaretDown, Check } from "@phosphor-icons/react";
 import Icon from "./Icon";
 
+const triggerClasses = {
+  control:
+    "inline-flex w-full items-center justify-between gap-2.5 h-10 px-3 rounded-control border border-rule-strong bg-surface text-body text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-fast cursor-pointer",
+  ghost:
+    "inline-flex items-center gap-2 h-8 font-mono text-meta text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-fast cursor-pointer",
+};
+
 export default function Select({
   value,
   onChange,
   options = [],
   label,
+  prefix,
   leadingIcon,
+  variant = "control",
   className = "",
 }) {
   const selected = options.find((opt) => opt.value === value) || options[0];
@@ -19,31 +28,34 @@ export default function Select({
           // The name carries the current value too, so "Sort: Recently updated" is
           // announced instead of just "Sort" (and still contains the visible text).
           aria-label={label ? `${label}: ${selected?.label}` : undefined}
-          className="inline-flex items-center justify-between gap-2.5 h-10 px-3 rounded-control border border-rule-strong bg-surface text-body text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-fast w-full cursor-pointer"
+          className={triggerClasses[variant] || triggerClasses.control}
         >
-          <span className="inline-flex items-center gap-2 min-w-0 truncate">
+          <span className="inline-flex min-w-0 items-center gap-2">
+            {prefix && <span>{prefix}</span>}
             {leadingIcon && <Icon as={leadingIcon} size={16} className="text-ink-muted" />}
             {selected?.icon && <Icon as={selected.icon} size={16} className="text-ink-muted" />}
             <span className="truncate">{selected?.label}</span>
           </span>
-          <Icon as={CaretDown} size={14} className="text-ink-muted" />
+          <Icon as={CaretDown} size={variant === "ghost" ? 12 : 14} className="text-ink-muted" />
         </ListboxButton>
 
-        <ListboxOptions className="absolute right-0 mt-1.5 z-50 min-w-full w-52 rounded-control border border-rule bg-surface p-1 focus:outline-none">
+        <ListboxOptions
+          className={`absolute ${variant === "ghost" ? "left-0 sm:left-auto sm:right-0" : "right-0"} z-50 mt-1 w-full min-w-44 rounded-control border border-rule-strong bg-surface p-1 focus:outline-none`}
+        >
           {options.map((option) => (
             <ListboxOption
               key={option.value}
               value={option.value}
-              className="group flex items-center justify-between gap-2 rounded-chip px-2.5 py-2 text-body text-ink-muted data-[focus]:bg-ink/10 data-[focus]:text-ink data-[selected]:text-ink data-[selected]:font-medium cursor-pointer select-none"
+              className="group flex cursor-pointer select-none items-center justify-between gap-3 rounded-chip px-2.5 py-1.5 font-mono text-meta text-ink-muted data-[focus]:bg-ink/5 data-[focus]:text-ink data-[selected]:text-ink"
             >
-              <span className="inline-flex items-center gap-2 truncate">
-                {option.icon && <Icon as={option.icon} size={16} className="text-ink-muted" />}
+              <span className="inline-flex min-w-0 items-center gap-2 truncate">
+                {option.icon && <Icon as={option.icon} size={14} className="text-ink-muted" />}
                 <span className="truncate">{option.label}</span>
               </span>
               <Icon
                 as={Check}
-                size={14}
-                className="opacity-0 group-data-[selected]:opacity-100 text-ink"
+                size={12}
+                className="shrink-0 text-ink opacity-0 group-data-[selected]:opacity-100"
               />
             </ListboxOption>
           ))}
