@@ -49,7 +49,7 @@ export function NowLineView({ presence }) {
     return (
       <p className={row}>
         <Equalizer playing />
-        <span className="min-w-0 truncate" title={title}>
+        <span className="relative min-w-0 truncate" title={title}>
           Listening to{" "}
           {url ? (
             <a
