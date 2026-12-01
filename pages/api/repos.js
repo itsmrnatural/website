@@ -56,12 +56,12 @@ function toRepo(raw) {
 export async function getRepositories() {
   let raw = null;
 
-  // With a token, /user/repos also lists repositories the owner collaborates on.
+  // Only repositories the owner owns: contributions to other people's projects are not
+  // this site's work. A token raises the rate limit and also returns private repositories,
+  // which are filtered out below.
   if (process.env.GITHUB_API_TOKEN) {
     try {
-      raw = await fetchRepos(
-        `${GITHUB_API}/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator`
-      );
+      raw = await fetchRepos(`${GITHUB_API}/user/repos?per_page=100&sort=pushed&affiliation=owner`);
     } catch (error) {
       console.warn(`${error.message}; falling back to the public endpoint`);
     }
