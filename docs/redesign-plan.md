@@ -191,8 +191,9 @@ Starter values (contrast computed; tune by eye; accent hue is a placeholder — 
 
 - Radius: 4px chips/kbd/inline code; 8px controls and few panels; full only avatar/status dots.
   Delete `rounded-xl`.
-- Space: 4/8 scale. Two widths (wide 64rem for lists, reading measure 65ch) and one vertical
-  rhythm; pages stop choosing their own padding.
+- Space: 4/8 scale. Three widths (wide 64rem for lists, reading measure 65ch, post shell 72rem
+  with a 45rem column and its margins) and one vertical rhythm; pages stop choosing their own
+  padding.
 - Motion tokens: 120/200/320ms, one easing curve. One entry reveal per page (opacity + 8px,
   240ms, no 1s delays). Global `prefers-reduced-motion`. Delete both scroll-parallax handlers.
 - Pressed buttons move 1px.
@@ -271,7 +272,7 @@ glyph in the row.
 
 ### Blog post
 
-- xl+: left margin for sidenotes, 65ch center column at 17–18px / 1.7, right sticky TOC. Below
+- xl+: left margin for sidenotes, 45rem (720px) center column at 17–18px / 1.7, right sticky TOC. Below
   xl, sidenotes inline and collapsible, TOC in a `<details>` at top. Add an MDX `<Note>`
   component for asides; GFM footnotes keep working.
 - Code: custom highlight.js theme from tokens (ink, muted, accent + two quiet greys). Keep copy
@@ -382,28 +383,28 @@ emoji/illustration, fix the Link, offer real exits to Home, Projects and Blog.
     the page `inert`; that is the test, not the page.
   - **Guardrail:** `pnpm check` runs `scripts/check-tokens.mjs` and `scripts/check-contrast.mjs`,
     and the deploy workflow runs both before building. The token check is a ratchet:
-    `scripts/token-baseline.json` records what the 17 legacy files still contain (952 hits:
-    dark 353, coffee 370, palette 161, hex 45, text-size 20, radius 3). A file may not get
-    worse, a file not in the baseline must be clean, and the design system (`ui/`, `Seo`,
-    `config/`, `lib/`, `/kit`) can never be baselined. After migrating a file run
-    `pnpm check:tokens --write`. The contrast script reads the token values from `globals.css`.
-  - **Done when, read honestly:** the primitives and everything new are clean and enforced. The
-    legacy components and pages still use `dark:` pairs and raw palette colours; they are on the
-    baseline and go in Phases 2 and 3.
+    `scripts/token-baseline.json` records any legacy hits that remain. It is now empty, so a file
+    not in the baseline must be clean, and the design system (`ui/`, `Seo`, `config/`, `lib/`,
+    `/kit`) can never be baselined. After migrating a file run `pnpm check:tokens --write`. The
+    contrast script reads the token values from `globals.css`.
+  - **Done when, read honestly:** every component, page and stylesheet is on the semantic tokens,
+    `pnpm check` proves it, and `pnpm lint`, `pnpm build` and `pnpm verify` pass. The coffee
+    palette, the `dark:` variant, the legacy font aliases and the typography plugin are gone.
   - **Bundle (gzip first-load JS, before → after):** shared 158.5 → 166.0 KB; `/` 222.7 → 234.5;
     `/projects` 179.1 → 193.5; `/blog` 221.2 → 233.8; `/blog/[id]` 270.3 → 293.5. That is
     +8 to +14 KB per route, +23 KB on the post. Phosphor ships all six weights per icon, and
     the post page carries about 20 code-block language glyphs. The CDN stylesheet and webfonts
     are no longer requested, which this table does not count. Consider dropping the per-language
     glyphs in Phase 3, since the language label already names the language.
-  - **Noticed, not changed:** blog posts overflow horizontally on narrow screens (Phase 3);
-    `--font-heading` / `--font-subheading` are legacy aliases to delete in Phase 3; the Pages
-    workflow uploads `./out` but the app has no static export; the CI step guards deploys from
-    `main` only, since no pull-request workflow exists.
-- [ ] Phase 2 — header, footer, Now line, route bar
-  - Shell work is ready for integration.
-    Not ticked until it has been merged and the build, lint and verify checks pass.
-- [ ] Phase 3 — Home, Projects, About, Blog index, Blog post, errors
+  - **Noticed then, fixed in Phase 3:** blog posts overflowed horizontally on narrow screens;
+    `--font-heading` / `--font-subheading` were legacy aliases. Still open: the Pages workflow
+    uploads `./out` but the app has no static export; the CI step guards deploys from `main`
+    only, since no pull-request workflow exists.
+- [x] Phase 2 — header, footer, Now line, route bar
+  - Merged from the `phase2-shell` branch in `da2641a`; build, lint and verify pass.
+- [x] Phase 3 — Home, Projects, About, Blog index, Blog post, errors
+  - Core pages merged from `phase3-core` in `cb5f7c9`; blog merged from `phase3-blog` in
+    `faa3c31`. The token baseline is empty: every file is on the semantic tokens.
 - [ ] Phase 4 — a11y, perf, screenshots, design review
 
 ### Working notes
