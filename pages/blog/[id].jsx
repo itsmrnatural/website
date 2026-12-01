@@ -40,7 +40,7 @@ function PostHeader({ post }) {
         )}
       </div>
 
-      <h1 className="text-display font-bold tracking-tight text-ink text-balance">
+      <h1 className="text-display font-bold tracking-tight text-ink text-balance hyphens-auto break-words">
         {post.title}
       </h1>
 
