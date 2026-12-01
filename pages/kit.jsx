@@ -432,7 +432,7 @@ function Panel({ mode, children }) {
       aria-label={`${mode} mode`}
       aria-hidden={hidden || undefined}
       inert={hidden || undefined}
-      className={`${mode} bg-paper text-ink rounded-control border border-rule p-6 sm:p-8`}
+      className={`${mode} min-w-0 bg-paper text-ink rounded-control border border-rule p-6 sm:p-8`}
     >
       <h2 className="mb-10 font-mono text-meta uppercase tracking-wider text-ink-muted">
         {mode} mode

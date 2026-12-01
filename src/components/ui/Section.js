@@ -14,7 +14,7 @@ export default function Section({
   return (
     <section id={id} className={`space-y-5 ${className}`.trim()}>
       {(title || actionLabel || action) && (
-        <div className="relative flex items-baseline justify-between gap-4 border-b border-rule pb-3">
+        <div className="relative flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-rule pb-3">
           {title && (
             <span
               aria-hidden="true"
@@ -25,11 +25,11 @@ export default function Section({
             <h2 className="text-h2 font-semibold tracking-tight text-ink">{title}</h2>
           )}
           {action ? (
-            action
+            <div className="ml-auto shrink-0">{action}</div>
           ) : actionHref && actionLabel ? (
             <Link
               href={actionHref}
-              className="inline-flex items-center gap-1.5 font-mono text-meta text-ink-muted hover:text-ink transition-colors duration-fast"
+              className="ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-meta text-ink-muted hover:text-ink transition-colors duration-fast"
             >
               <span>{actionLabel}</span>
               <Icon as={ArrowRight} size={14} />

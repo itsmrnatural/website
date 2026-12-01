@@ -96,14 +96,14 @@ export function selectRepos(repos, { language, query, sort }) {
  */
 export function FeaturedProjects({ projects, now }) {
   return (
-    <ul role="list" className="divide-y divide-rule border-y border-rule">
+    <ul role="list" className="divide-y divide-ink/10">
       {projects.map(({ name, blurb, stack, status, url, repo }) => {
         // Empty when GitHub did not answer and no status is set: then there is no leader either.
         const meta = repoMeta(repo, now, status);
 
         return (
           <li key={name} className="py-6 space-y-3">
-            <div className="flex flex-wrap sm:flex-nowrap items-baseline justify-between gap-x-3 gap-y-1">
+            <div className="flex flex-col gap-y-1 sm:flex-row sm:flex-nowrap sm:items-baseline sm:justify-between sm:gap-x-3">
               <h3 className="min-w-0 text-lead font-semibold tracking-tight text-ink">
                 <a
                   href={url}
@@ -116,7 +116,7 @@ export function FeaturedProjects({ projects, now }) {
                 </a>
               </h3>
               {meta && <span className="leader hidden sm:block" aria-hidden="true" />}
-              {meta && <Meta className="shrink-0">{meta}</Meta>}
+              {meta && <Meta className="sm:shrink-0 sm:text-right">{meta}</Meta>}
             </div>
 
             <p className="max-w-measure text-body text-ink">{blurb}</p>
@@ -223,39 +223,41 @@ export default function Repositories({ repos, now, status = "ready", onRetry }) 
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        {repos.length > SEARCH_THRESHOLD ? (
-          <Field
-            id="repo-search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onClear={() => setQuery("")}
-            placeholder="Search repositories…"
-            enableShortcut
-            className="sm:max-w-sm"
-          />
-        ) : null}
+      {repos.length > SEARCH_THRESHOLD && (
+        <Field
+          id="repo-search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onClear={() => setQuery("")}
+          placeholder="Search repositories…"
+          enableShortcut
+          className="sm:max-w-sm"
+        />
+      )}
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {languages.length > 1 && (
+          <div role="group" aria-label="Filter by language" className="flex flex-wrap gap-2">
+            <Chip active={language === null} onClick={() => setLanguage(null)}>
+              All
+            </Chip>
+            {languages.map((name) => (
+              <Chip key={name} active={language === name} onClick={() => setLanguage(language === name ? null : name)}>
+                {name}
+              </Chip>
+            ))}
+          </div>
+        )}
         <Select
           label="Sort"
+          prefix="Sort:"
+          variant="ghost"
           value={sort}
           onChange={setSort}
           options={sortOptions}
-          className="w-full sm:ml-auto sm:w-56"
+          className="sm:ml-auto"
         />
       </div>
-
-      {languages.length > 1 && (
-        <div role="group" aria-label="Filter by language" className="flex flex-wrap gap-2">
-          <Chip active={language === null} onClick={() => setLanguage(null)}>
-            All
-          </Chip>
-          {languages.map((name) => (
-            <Chip key={name} active={language === name} onClick={() => setLanguage(language === name ? null : name)}>
-              {name}
-            </Chip>
-          ))}
-        </div>
-      )}
 
       {results.length === 0 ? (
         <EmptyState

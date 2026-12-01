@@ -53,7 +53,7 @@ function SectionLink({ href, children }) {
   return (
     <Link
       href={href}
-      className="inline-flex h-6 items-center gap-1.5 font-mono text-meta text-ink-muted transition-colors duration-fast hover:text-ink"
+      className="inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-meta text-ink-muted transition-colors duration-fast hover:text-ink"
     >
       <span>{children}</span>
       <Icon as={ArrowRight} size={14} />

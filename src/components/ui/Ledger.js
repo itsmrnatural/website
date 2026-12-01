@@ -24,7 +24,7 @@ export function LedgerRow({
 }) {
   const inner = (
     <div className="py-4 transition-colors duration-fast">
-      <div className="flex flex-wrap sm:flex-nowrap items-baseline justify-between gap-x-3 gap-y-1">
+      <div className="flex flex-col gap-y-1 sm:flex-row sm:flex-nowrap sm:items-baseline sm:justify-between sm:gap-x-3">
         <span className="inline-flex items-baseline gap-2 min-w-0 font-medium text-body text-ink group-hover:underline underline-offset-4">
           {leading}
           <span className="break-words">{title}</span>
@@ -40,7 +40,7 @@ export function LedgerRow({
         {meta && <span className="leader hidden sm:block" aria-hidden="true" />}
 
         {meta && (
-          <span className="font-mono text-meta text-ink-muted tabular-nums shrink-0">
+          <span className="font-mono text-meta text-ink-muted tabular-nums sm:shrink-0 sm:text-right">
             {meta}
           </span>
         )}
