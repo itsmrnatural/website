@@ -1,299 +1,176 @@
-import { useState, useMemo } from "react";
-import { motion } from "framer-motion";
-import hljs from "highlight.js/lib/common";
-import {
-  CaretDown,
-  CaretUp,
-  Check,
-  Clipboard,
-  Code,
-  Cube,
-  FileC,
-  FileCpp,
-  FileCSharp,
-  FileCss,
-  FileHtml,
-  FileJs,
-  FileJsx,
-  FileMd,
-  FilePy,
-  FileRs,
-  FileSql,
-  FileTs,
-  FileTsx,
-  GitBranch,
-  Terminal,
-} from "@phosphor-icons/react";
+import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState } from "react";
+import { CaretDown, CaretUp, Check, Copy } from "@phosphor-icons/react";
+import Button from "./ui/Button";
 import Icon from "./ui/Icon";
 
-const extractCodeContent = (node) => {
-  if (typeof node === "string") {
-    return node;
-  }
-  if (Array.isArray(node)) {
-    return node.map((n) => extractCodeContent(n)).join("");
-  }
-  if (node?.props?.children) {
-    return extractCodeContent(node.props.children);
-  }
-  return "";
-};
+/** More lines than this start collapsed. The collapsed height (max-h-[11.25rem]) is 8 lines of 1.6 x 13px plus the 0.75rem top padding. */
+const COLLAPSE_ABOVE = 15;
 
-// Language display names mapping
-const languageDisplayNames = {
+// Display names for the fence languages that are not simply upper-cased.
+const languageNames = {
   javascript: "JavaScript",
   js: "JavaScript",
   typescript: "TypeScript",
   ts: "TypeScript",
   python: "Python",
   py: "Python",
-  java: "Java",
   cpp: "C++",
-  c: "C",
   csharp: "C#",
   cs: "C#",
-  go: "Go",
-  rust: "Rust",
-  ruby: "Ruby",
-  php: "PHP",
-  swift: "Swift",
-  kotlin: "Kotlin",
-  scala: "Scala",
   html: "HTML",
   css: "CSS",
-  scss: "SCSS",
-  sass: "Sass",
-  less: "Less",
   json: "JSON",
   yaml: "YAML",
   yml: "YAML",
   xml: "XML",
-  markdown: "Markdown",
   md: "Markdown",
+  markdown: "Markdown",
   bash: "Bash",
   sh: "Shell",
   shell: "Shell",
   zsh: "Zsh",
-  powershell: "PowerShell",
   sql: "SQL",
-  graphql: "GraphQL",
-  dockerfile: "Dockerfile",
-  plaintext: "Plain Text",
-  text: "Plain Text",
   jsx: "JSX",
   tsx: "TSX",
-  vue: "Vue",
-  svelte: "Svelte",
-  r: "R",
-  matlab: "MATLAB",
-  lua: "Lua",
-  perl: "Perl",
-  haskell: "Haskell",
-  elixir: "Elixir",
-  erlang: "Erlang",
-  clojure: "Clojure",
-  fsharp: "F#",
-  ocaml: "OCaml",
-  dart: "Dart",
-  nim: "Nim",
-  zig: "Zig",
-  makefile: "Makefile",
-  cmake: "CMake",
-  toml: "TOML",
-  ini: "INI",
-  nginx: "Nginx",
-  apache: "Apache",
+  rust: "Rust",
+  go: "Go",
+  java: "Java",
+  c: "C",
   diff: "Diff",
-  http: "HTTP",
-  regex: "Regex",
+  plaintext: "Text",
+  text: "Text",
 };
 
-// Language glyphs. Phosphor has file-type icons rather than brand marks, so languages
-// without one fall back to the generic code glyph.
-const languageIcons = {
-  javascript: FileJs,
-  js: FileJs,
-  jsx: FileJsx,
-  typescript: FileTs,
-  ts: FileTs,
-  tsx: FileTsx,
-  python: FilePy,
-  py: FilePy,
-  html: FileHtml,
-  css: FileCss,
-  sass: FileCss,
-  scss: FileCss,
-  rust: FileRs,
-  c: FileC,
-  cpp: FileCpp,
-  csharp: FileCSharp,
-  sql: FileSql,
-  markdown: FileMd,
-  md: FileMd,
-  git: GitBranch,
-  bash: Terminal,
-  sh: Terminal,
-  shell: Terminal,
-  dockerfile: Cube,
-  default: Code,
+/** The plain text of a rendered tree: what "Copy" puts on the clipboard. */
+const textOf = (node) => {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (isValidElement(node)) return textOf(node.props.children);
+  return "";
 };
 
 /**
- * CodeBlock component with copy functionality, line numbers, and collapse feature
- * Wraps code blocks to add a copy button, line numbers, and collapse for long code
+ * Splits the highlighted children into lines. A token that runs over several lines (a block
+ * comment, a template string) is closed at the end of each line and reopened on the next, so
+ * every line keeps its colour. Returns an array of lines; each line is an array of nodes.
  */
-export default function CodeBlock({ children, className, ...props }) {
-  const [copied, setCopied] = useState(false);
-  const [hoveredLine, setHoveredLine] = useState(null);
+function splitLines(node) {
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node)
+      .split("\n")
+      .map((part) => (part === "" ? [] : [part]));
+  }
 
-  const { codeString, language } = useMemo(() => {
-    const childArray = Array.isArray(children) ? children : [children];
-    const codeElement = childArray.find((child) => child?.props?.children) || childArray[0];
-    const rawCode = extractCodeContent(codeElement?.props?.children ?? codeElement) || "";
-    const trimmedCode = rawCode.replace(/\n$/, "");
-    const classNameValue = codeElement?.props?.className || "";
-    const langMatch = classNameValue.match(/language-([\w-]+)/);
+  if (Array.isArray(node)) {
+    return node.reduce(
+      (lines, child) => {
+        const [first, ...rest] = splitLines(child);
+        lines[lines.length - 1].push(...first);
+        lines.push(...rest);
+        return lines;
+      },
+      [[]]
+    );
+  }
+
+  if (isValidElement(node)) {
+    return splitLines(node.props.children).map((line) =>
+      line.length ? [cloneElement(node, { key: undefined }, ...line)] : []
+    );
+  }
+
+  return [[]];
+}
+
+/**
+ * A fenced code block in a post: language label, copy button, line numbers, and a collapse
+ * for long listings. The tokens are highlighted at build time by rehype-highlight (see
+ * pages/blog/[id].jsx), so no highlighter ships to the browser; the colours are in prose.css.
+ */
+export default function CodeBlock({ children }) {
+  const [status, setStatus] = useState("idle"); // idle | copied | failed
+  const timer = useRef(null);
+  const regionId = useId();
+
+  const { codeString, language, lines } = useMemo(() => {
+    const code = Children.toArray(children).find(isValidElement);
+    const className = code?.props?.className || "";
+    const match = className.match(/language-([\w-]+)/);
+
+    const split = splitLines(code?.props?.children ?? "");
+    // The source ends with a newline, which is not a line of its own.
+    if (split.length > 1 && split[split.length - 1].length === 0) split.pop();
+
     return {
-      codeString: trimmedCode,
-      language: langMatch ? langMatch[1] : "plaintext",
+      codeString: textOf(code?.props?.children ?? "").replace(/\n$/, ""),
+      language: match ? match[1] : "plaintext",
+      lines: split,
     };
   }, [children]);
 
-  const highlightedLines = useMemo(() => {
-    if (!codeString) return [""];
+  const collapsible = lines.length > COLLAPSE_ABOVE;
+  const [collapsed, setCollapsed] = useState(collapsible);
+  const label = languageNames[language.toLowerCase()] || language.toUpperCase();
 
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const copy = async () => {
     try {
-      const result =
-        language && hljs.getLanguage(language)
-          ? hljs.highlight(codeString, { language, ignoreIllegals: true })
-          : hljs.highlightAuto(codeString);
-
-      return result.value.split("\n");
-    } catch (error) {
-      console.warn("Syntax highlighting failed:", error);
-      const escapeHtml = (str) =>
-        str
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      return escapeHtml(codeString).split("\n");
+      await navigator.clipboard.writeText(codeString);
+      setStatus("copied");
+    } catch {
+      setStatus("failed");
     }
-  }, [codeString, language]);
-
-  const lineCount = highlightedLines.length;
-  const [isCollapsed, setIsCollapsed] = useState(() => lineCount > 15);
-
-  const copyCode = () => {
-    if (codeString) {
-      navigator.clipboard.writeText(codeString);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setStatus("idle"), 2000);
   };
 
-  const showCollapseButton = lineCount > 15;
-  const visibleLines =
-    isCollapsed && showCollapseButton ? highlightedLines.slice(0, 8) : highlightedLines;
-
-  const displayLanguage = languageDisplayNames[language.toLowerCase()] || language.toUpperCase();
-  const languageIcon = languageIcons[language.toLowerCase()] || languageIcons.default;
-  const lineNumberWidth = Math.max(2, String(lineCount).length);
-
   return (
-    <div className="relative group my-6">
-      <div className="code-block relative rounded-lg overflow-hidden bg-[#282c34] dark:bg-[#1a1b26] border border-coffee-300/20 dark:border-white/10 shadow-md">
-        {/* Header bar */}
-        <div className="flex items-center justify-between px-3 py-2 bg-[#21252b] dark:bg-[#16161e] border-b border-white/10">
-          <div className="flex items-center gap-2">
-            {/* Language label */}
-            <div className="flex items-center gap-2 text-xs font-medium text-white/50">
-              <Icon as={languageIcon} size={14} className="text-white/40" />
-              <span>{displayLanguage}</span>
-            </div>
-          </div>
-          
-          {/* Copy button */}
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={copyCode}
-            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-all duration-200 ${
-              copied 
-                ? "bg-green-500/20 text-green-400" 
-                : "bg-white/5 text-white/40 hover:bg-white/10 hover:text-white/70"
-            }`}
-            aria-label="Copy code"
-          >
-            <Icon as={copied ? Check : Clipboard} size={12} />
-            <span>{copied ? "Copied!" : "Copy"}</span>
-          </motion.button>
-        </div>
-
-        {/* Code content */}
-        <div
-          className={`transition-all duration-300 overflow-x-auto ${
-            isCollapsed && showCollapseButton ? "max-h-[14rem] overflow-hidden" : ""
-          }`}
-        >
-          <pre
-            className={`m-0 py-2.5 text-[0.8125rem] leading-[1.5] ${className || ""}`}
-            {...props}
-          >
-            <code className="hljs block">
-              {visibleLines.map((line, idx) => (
-                <div 
-                  className={`code-line flex transition-colors duration-150 ${
-                    hoveredLine === idx ? "bg-white/[0.03]" : ""
-                  }`} 
-                  key={idx}
-                  onMouseEnter={() => setHoveredLine(idx)}
-                  onMouseLeave={() => setHoveredLine(null)}
-                >
-                  <span 
-                    className="line-number select-none shrink-0 pr-3 text-right text-white/25 text-[0.75rem]" 
-                    aria-hidden="true"
-                    style={{ 
-                      width: `${lineNumberWidth + 1.5}ch`,
-                      paddingLeft: '0.75rem',
-                    }}
-                  >
-                    {idx + 1}
-                  </span>
-                  <span
-                    className="line-content flex-1 pr-3"
-                    style={{ minHeight: '1.5em' }}
-                    dangerouslySetInnerHTML={{ __html: line || "&nbsp;" }}
-                  />
-                </div>
-              ))}
-            </code>
-          </pre>
-        </div>
-        
-        {/* Fade gradient for collapsed state */}
-        {isCollapsed && showCollapseButton && (
-          <div
-            className="absolute bottom-0 left-0 right-0 h-24 pointer-events-none z-10"
-            style={{
-              background: "linear-gradient(to bottom, transparent, #282c34)",
-            }}
-          />
-        )}
+    <div className="code-block">
+      <div className="flex items-center justify-between gap-3 border-b border-rule py-1 pl-4 pr-2">
+        <span className="font-mono text-meta text-ink-muted">{label}</span>
+        <Button variant="ghost" size="sm" onClick={copy}>
+          <Icon as={status === "copied" ? Check : Copy} size={14} />
+          <span aria-live="polite">
+            {status === "copied" ? "Copied" : status === "failed" ? "Copy failed" : "Copy"}
+          </span>
+          <span className="sr-only">{label} code</span>
+        </Button>
       </div>
 
-      {/* Expand/Collapse button */}
-      {showCollapseButton && (
-        <motion.button
-          whileHover={{ scale: 1.01 }}
-          whileTap={{ scale: 0.99 }}
-          onClick={() => setIsCollapsed(!isCollapsed)}
-          className="w-full py-2 mt-0 bg-[#21252b] dark:bg-[#16161e] hover:bg-[#282c34] dark:hover:bg-[#1a1b26] text-white/50 hover:text-white/70 text-xs font-medium rounded-b-lg border border-t-0 border-coffee-300/20 dark:border-white/10 transition-all flex items-center justify-center gap-2"
-        >
-          <Icon as={isCollapsed ? CaretDown : CaretUp} size={12} />
-          {isCollapsed ? `Show all ${lineCount} lines` : "Collapse"}
-        </motion.button>
+      {/* Focusable so the keyboard can scroll long lines. */}
+      <div
+        id={regionId}
+        tabIndex={0}
+        className={`overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+          collapsed ? "max-h-[11.25rem] overflow-y-hidden" : ""
+        }`}
+      >
+        <pre>
+          <code className={`hljs language-${language}`}>
+            {lines.map((line, index) => (
+              <span key={index} className="code-line">
+                {line.map((part, i) => (isValidElement(part) ? cloneElement(part, { key: i }) : part))}
+              </span>
+            ))}
+          </code>
+        </pre>
+      </div>
+
+      {collapsible && (
+        <div className="border-t border-rule">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="w-full rounded-none"
+            aria-expanded={!collapsed}
+            aria-controls={regionId}
+            onClick={() => setCollapsed((value) => !value)}
+          >
+            <Icon as={collapsed ? CaretDown : CaretUp} size={14} />
+            {collapsed ? `Show all ${lines.length} lines` : "Collapse"}
+          </Button>
+        </div>
       )}
     </div>
   );

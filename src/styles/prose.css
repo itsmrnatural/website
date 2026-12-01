@@ -1,612 +1,408 @@
-@import "highlight.js/styles/tokyo-night-dark.css";
-
 /*
- * ---------------------------------------------------------------------------
- * LEGACY: blog prose, code blocks, footnotes and tables.
- * Still brown and hex-based. Rebuilt from the tokens in Phase 3 ("Blog post"),
- * then this whole section is deleted. Do not add to it.
- * ---------------------------------------------------------------------------
+ * Blog post styles, built only from the design tokens in globals.css (paper, surface, ink,
+ * ink-muted, rule, rule-strong). No palette, no hex, no gradients, no shadows; the dark theme
+ * needs no rules of its own because the tokens switch.
+ *
+ * Plain CSS on purpose: no @apply (this file is not a Tailwind entry point) and no typography
+ * plugin. Sizes mirror the five type steps: h2 = text-h2 (1.75rem), h3 = text-lead (1.25rem),
+ * body = 1.0625rem, meta = text-meta (0.8125rem). Radii mirror radius-chip (4px) and
+ * radius-control (8px).
  */
-.prose {
-  --tw-prose-body: var(--color-coffee-800);
-  --tw-prose-headings: var(--color-coffee-900);
-  --tw-prose-links: var(--color-coffee-600);
-  --tw-prose-bold: var(--color-coffee-900);
-  --tw-prose-counters: var(--color-coffee-500);
-  --tw-prose-bullets: var(--color-coffee-400);
-  --tw-prose-hr: var(--color-coffee-300);
-  --tw-prose-quotes: var(--color-coffee-700);
-  --tw-prose-quote-borders: var(--color-coffee-400);
-  --tw-prose-captions: var(--color-coffee-500);
-  --tw-prose-code: var(--color-coffee-900);
-  --tw-prose-pre-code: var(--color-coffee-50);
-  --tw-prose-pre-bg: var(--color-coffee-900);
-  --tw-prose-th-borders: var(--color-coffee-300);
-  --tw-prose-td-borders: var(--color-coffee-200);
+
+/* ---------- Body: a 65ch column at 17px / 1.7 ---------- */
+
+.post-body {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--ink);
+  overflow-wrap: break-word;
 }
 
-.dark .prose {
-  --tw-prose-body: var(--color-coffee-100);
-  --tw-prose-headings: var(--color-coffee-50);
-  --tw-prose-links: var(--color-coffee-300);
-  --tw-prose-bold: var(--color-coffee-50);
-  --tw-prose-counters: var(--color-coffee-400);
-  --tw-prose-bullets: var(--color-coffee-500);
-  --tw-prose-hr: var(--color-coffee-700);
-  --tw-prose-quotes: var(--color-coffee-300);
-  --tw-prose-quote-borders: var(--color-coffee-600);
-  --tw-prose-captions: var(--color-coffee-400);
-  --tw-prose-code: var(--color-coffee-50);
-  --tw-prose-pre-code: var(--color-coffee-50);
-  --tw-prose-pre-bg: var(--color-coffee-900);
-  --tw-prose-th-borders: var(--color-coffee-700);
-  --tw-prose-td-borders: var(--color-coffee-800);
+.post-body > * + * {
+  margin-top: 1.25rem;
 }
 
-/* Import highlight.js theme - using Tokyo Night for modern look */
-
-/* Custom code block styling for transparent and relaxing appearance */
-pre code.hljs {
-  background: transparent !important;
-  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace !important;
-  font-size: 0.8125rem !important;
-  line-height: 1.6 !important;
-}
-
-html.dark pre code.hljs {
-  background: transparent !important;
-}
-
-/* Ensure all code elements use proper monospace font */
-pre,
-code,
-pre *,
-code * {
-  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace !important;
-}
-
-/* Fix comments in code blocks styling */
-.hljs-comment,
-.hljs-quote {
-  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace !important;
-  font-style: italic;
-  opacity: 0.7;
-}
-
-/* Ensure inline code also uses proper monospace font */
-:not(pre) > code {
-  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace !important;
-  background: rgba(139, 92, 46, 0.1);
-  padding: 0.125rem 0.375rem;
-  border-radius: 0.25rem;
-  font-size: 0.875em;
-  color: #a0522d;
-}
-
-html.dark :not(pre) > code {
-  background: rgba(255, 255, 255, 0.1);
-  color: #f0c674;
-}
-
-/* Ensure code blocks have consistent line height */
-pre code.hljs * {
-  line-height: 1.6 !important;
-}
-
-/* Improve code block scroll behavior */
-pre {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(139, 92, 46, 0.5) rgba(40, 44, 52, 0.3);
-}
-
-pre::-webkit-scrollbar {
-  height: 8px;
-}
-
-pre::-webkit-scrollbar-track {
-  background: rgba(40, 44, 52, 0.3);
-  border-radius: 4px;
-}
-
-pre::-webkit-scrollbar-thumb {
-  background: rgba(139, 92, 46, 0.5);
-  border-radius: 4px;
-}
-
-pre::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 92, 46, 0.7);
-}
-
-/* Beautiful table styling for blog posts */
-.prose table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  margin: 1.5rem 0;
-  font-size: 0.875rem;
-  border-radius: 0.5rem;
-  overflow: hidden;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-  background: #faf9f7;
-  border: 1px solid rgba(139, 92, 46, 0.2);
-}
-
-html.dark .prose table {
-  background: #1a1b26;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.prose thead {
-  background: rgba(139, 92, 46, 0.08);
-}
-
-html.dark .prose thead {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.prose th {
-  padding: 0.625rem 1rem;
-  text-align: left;
+.post-body :is(h2, h3, h4, h5) {
+  color: var(--ink);
   font-weight: 600;
-  color: #5c4033;
-  text-transform: uppercase;
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  border-bottom: 1px solid rgba(139, 92, 46, 0.15);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin-top: 2.5rem;
+  scroll-margin-top: 5rem; /* clears the sticky header */
+  text-wrap: balance;
 }
 
-html.dark .prose th {
-  color: #d4c8b8;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+.post-body h2 {
+  font-size: 1.75rem;
+  line-height: 1.2;
 }
 
-.prose td {
-  padding: 0.625rem 1rem;
-  border-bottom: 1px solid rgba(139, 92, 46, 0.08);
-  color: #3d2b1f;
-  vertical-align: top;
-}
-
-html.dark .prose td {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  color: #c8c0b8;
-}
-
-.prose tbody tr {
-  transition: background-color 0.15s ease;
-}
-
-.prose tbody tr:hover {
-  background: rgba(139, 92, 46, 0.06);
-}
-
-html.dark .prose tbody tr:hover {
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.prose tbody tr:last-child td {
-  border-bottom: none;
-}
-
-/* Zebra striping for better readability */
-.prose tbody tr:nth-child(even) {
-  background: rgba(139, 92, 46, 0.03);
-}
-
-html.dark .prose tbody tr:nth-child(even) {
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.prose tbody tr:nth-child(even):hover {
-  background: rgba(139, 92, 46, 0.08);
-}
-
-html.dark .prose tbody tr:nth-child(even):hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-/* Numeric columns alignment */
-.prose td[align="right"],
-.prose th[align="right"] {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.prose td[align="center"],
-.prose th[align="center"] {
-  text-align: center;
-}
-
-/* Make tables responsive with horizontal scroll */
-.prose .table-wrapper,
-.prose-compact .table-wrapper {
-  overflow-x: auto;
-  margin: 1.75rem 0;
-  border-radius: 0.75rem;
-}
-
-.prose .table-wrapper table,
-.prose-compact .table-wrapper table {
-  margin: 0;
-}
-
-/* Responsive table wrapper scrollbar */
-.prose .table-wrapper::-webkit-scrollbar,
-.prose-compact .table-wrapper::-webkit-scrollbar {
-  height: 6px;
-}
-
-.prose .table-wrapper::-webkit-scrollbar-track,
-.prose-compact .table-wrapper::-webkit-scrollbar-track {
-  background: rgba(139, 92, 46, 0.1);
-  border-radius: 3px;
-}
-
-.prose .table-wrapper::-webkit-scrollbar-thumb,
-.prose-compact .table-wrapper::-webkit-scrollbar-thumb {
-  background: rgba(139, 92, 46, 0.3);
-  border-radius: 3px;
-}
-
-html.dark .prose .table-wrapper::-webkit-scrollbar-track,
-html.dark .prose-compact .table-wrapper::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-html.dark .prose .table-wrapper::-webkit-scrollbar-thumb,
-html.dark .prose-compact .table-wrapper::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-}
-
-/* Beautiful horizontal rule styling */
-.prose hr {
-  border: none;
-  height: 3px;
-  margin: 3rem auto;
-  background: linear-gradient(
-    to right,
-    transparent,
-    rgba(139, 92, 46, 0.15) 15%,
-    rgba(139, 92, 46, 0.5) 50%,
-    rgba(139, 92, 46, 0.15) 85%,
-    transparent
-  );
-  border-radius: 2px;
-  position: relative;
-  overflow: visible;
-}
-
-html.dark .prose hr {
-  background: linear-gradient(
-    to right,
-    transparent,
-    rgba(160, 115, 70, 0.2) 15%,
-    rgba(160, 115, 70, 0.6) 50%,
-    rgba(160, 115, 70, 0.2) 85%,
-    transparent
-  );
-}
-
-.prose hr::before {
-  content: "☕";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  background: var(--bg-primary);
-  padding: 0 0.75rem;
+.post-body h3 {
   font-size: 1.25rem;
-  opacity: 0.7;
 }
 
-html.dark .prose hr::before {
-  background: var(--bg-primary);
+.post-body :is(h4, h5) {
+  font-size: 1.0625rem;
 }
 
-/* Stylish heading anchors for h1 and h2 */
-.prose h1,
-.prose h2 {
-  position: relative;
-  scroll-margin-top: 100px;
+.post-body :is(h2, h3, h4, h5) + * {
+  margin-top: 0.75rem;
 }
 
-.prose h1 a,
-.prose h2 a {
-  position: relative;
-  text-decoration: none;
-  color: inherit;
+.post-body strong {
+  font-weight: 600;
 }
 
-.prose h1 a::before,
-.prose h2 a::before {
-  content: "#";
-  position: absolute;
-  left: -1.5rem;
-  opacity: 0.3;
-  color: rgba(139, 92, 46, 0.35);
-  transition: opacity 0.2s ease;
-  font-weight: 400;
+.post-body a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 120ms;
 }
 
-html.dark .prose h1 a::before,
-html.dark .prose h2 a::before {
-  color: rgba(160, 115, 70, 0.4);
+.post-body a:hover {
+  text-decoration-color: var(--ink);
 }
 
-.prose h1:hover a::before,
-.prose h2:hover a::before {
-  opacity: 1;
-  color: rgba(139, 92, 46, 0.6);
+.post-body :is(ul, ol) {
+  padding-left: 1.5rem;
 }
 
-html.dark .prose h1:hover a::before,
-html.dark .prose h2:hover a::before {
-  color: rgba(160, 115, 70, 0.8);
+.post-body ul {
+  list-style: disc;
 }
 
-/* TOC hierarchical tree lines */
-.toc-list {
-  position: relative;
-}
-
-.toc-child {
-  position: relative;
-}
-
-.toc-child::before {
-  content: "";
-  position: absolute;
-  left: -0.625rem;
-  top: 0;
-  bottom: 0;
-  width: 1.5px;
-  background: rgba(139, 92, 46, 0.2);
-  border-radius: 1px;
-}
-
-html.dark .toc-child::before {
-  background: rgba(255, 255, 255, 0.15);
-}
-
-/* Scrollbar for TOC */
-.scrollbar-thin::-webkit-scrollbar {
-  width: 4px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(139, 92, 46, 0.2);
-  border-radius: 2px;
-}
-
-html.dark .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-/* Footnote styling */
-.prose .footnotes {
-  margin-top: 2rem;
-  font-size: 0.8125rem;
-  color: rgba(74, 54, 32, 0.7);
-}
-
-html.dark .prose .footnotes {
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.prose .footnotes hr {
-  display: none;
-}
-
-.prose .footnotes h2 {
-  display: none;
-}
-
-.prose .footnotes ol {
+.post-body ol {
   list-style: decimal;
-  padding-left: 1.25rem;
-  margin: 0;
 }
 
-.prose .footnotes li {
-  padding: 0.25rem 0;
-  margin: 0;
+.post-body li {
   padding-left: 0.25rem;
 }
 
-.prose .footnotes li:target {
-  background: rgba(139, 92, 46, 0.1);
-  border-radius: 0.25rem;
-  padding-left: 0.5rem;
-  margin-left: -0.25rem;
+.post-body li + li {
+  margin-top: 0.375rem;
 }
 
-html.dark .prose .footnotes li:target {
-  background: rgba(255, 255, 255, 0.08);
+.post-body li::marker {
+  color: var(--ink-muted);
 }
 
-.prose .footnotes li p {
-  margin: 0;
-  display: inline;
+.post-body blockquote {
+  border-left: 2px solid var(--rule-strong);
+  padding-left: 1.25rem;
+  font-style: italic;
 }
 
-/* Footnote back link */
-.prose .footnotes .data-footnote-backref,
-.prose .footnotes a[href^="#fnref"] {
-  font-size: 0.75rem;
-  margin-left: 0.25rem;
-  color: rgba(139, 92, 46, 0.5);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-html.dark .prose .footnotes .data-footnote-backref,
-html.dark .prose .footnotes a[href^="#fnref"] {
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.prose .footnotes .data-footnote-backref:hover,
-.prose .footnotes a[href^="#fnref"]:hover {
-  color: rgba(139, 92, 46, 0.8);
-}
-
-html.dark .prose .footnotes .data-footnote-backref:hover,
-html.dark .prose .footnotes a[href^="#fnref"]:hover {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-/* Footnote reference (superscript in text) */
-.prose sup a[href^="#fn"],
-.prose a[data-footnote-ref] {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: #8b5a2b;
-  background: rgba(139, 92, 46, 0.1);
-  padding: 0.1rem 0.35rem;
-  border-radius: 0.25rem;
-  text-decoration: none;
-  margin-left: 0.1rem;
-  transition: all 0.2s ease;
-}
-
-html.dark .prose sup a[href^="#fn"],
-html.dark .prose a[data-footnote-ref] {
-  color: #c9a66b;
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.prose sup a[href^="#fn"]:hover,
-.prose a[data-footnote-ref]:hover {
-  background: rgba(139, 92, 46, 0.2);
-  color: #6b4423;
-}
-
-html.dark .prose sup a[href^="#fn"]:hover,
-html.dark .prose a[data-footnote-ref]:hover {
-  background: rgba(255, 255, 255, 0.15);
-  color: #e2c090;
-}
-
-/* Stylish strikethrough */
-.prose del,
-.prose s {
-  text-decoration: none;
-  position: relative;
-  color: rgba(74, 54, 32, 0.6);
-}
-
-html.dark .prose del,
-html.dark .prose s {
-  color: rgba(212, 196, 168, 0.6);
-}
-
-.prose del::after,
-.prose s::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 100%;
-  height: 2px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    rgba(139, 92, 46, 0.7) 10%,
-    rgba(139, 92, 46, 0.7) 90%,
-    transparent
-  );
-  transform: translateY(-50%) rotate(-2deg);
-}
-
-html.dark .prose del::after,
-html.dark .prose s::after {
-  background: linear-gradient(
-    to right,
-    transparent,
-    rgba(160, 115, 70, 0.8) 10%,
-    rgba(160, 115, 70, 0.8) 90%,
-    transparent
-  );
-}
-
-/* Compact prose styling for blog posts */
-.prose-compact p {
+.post-body blockquote > * + * {
   margin-top: 0.75rem;
-  margin-bottom: 0.75rem;
 }
 
-.prose-compact h2 {
-  margin-top: 1.5rem;
-  margin-bottom: 0.75rem;
+/* A short plain rule: no gradient, no emoji. */
+.post-body hr {
+  border: 0;
+  height: 1px;
+  width: 4rem;
+  margin: 2.5rem 0;
+  background: var(--rule-strong);
 }
 
-.prose-compact h3 {
-  margin-top: 1.25rem;
-  margin-bottom: 0.5rem;
+.post-body del {
+  color: var(--ink-muted);
+  text-decoration: line-through;
 }
 
-.prose-compact ul,
-.prose-compact ol {
-  margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
+.post-body img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
 }
 
-.prose-compact li {
-  margin-top: 0.25rem;
-  margin-bottom: 0.25rem;
+.post-body kbd {
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.0625rem 0.375rem;
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
 }
 
-.prose-compact pre {
-  margin-top: 1rem;
-  margin-bottom: 1rem;
+/* Inline code */
+.post-body :not(pre) > code {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0.0625rem 0.3125rem;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
 }
 
-.prose-compact blockquote {
-  margin-top: 1rem;
-  margin-bottom: 1rem;
+/* ---------- Heading anchors (appended by rehype-autolink-headings) ---------- */
+
+.post-body a.heading-anchor {
+  margin-left: 0.4em;
+  color: var(--ink-muted);
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 120ms;
 }
 
-:root {
-  --bg-primary: var(--paper);
-  --code-bg: #1e1e2e;
-  --code-header-bg: #181825;
+.post-body :is(h2, h3, h4, h5):hover a.heading-anchor,
+.post-body a.heading-anchor:focus-visible {
+  opacity: 1;
 }
 
-html.dark {
-  --code-bg: #0d0d14;
-  --code-header-bg: #08080c;
+/* ---------- Tables: scroll inside their own box, never the page ---------- */
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
+.table-wrap table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-wrap th {
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 0.625rem 0.875rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+}
+
+.table-wrap td {
+  border-top: 1px solid var(--rule);
+  padding: 0.5rem 0.875rem;
+  color: var(--ink);
+  vertical-align: top;
+}
+
+.table-wrap tbody tr:first-child td {
+  border-top: 0;
+}
+
+.table-wrap :is(td, th)[align="right"] {
+  text-align: right;
+}
+
+.table-wrap :is(td, th)[align="center"] {
+  text-align: center;
+}
+
+/* ---------- Footnotes (remark-gfm) ---------- */
+
+.post-body sup {
+  line-height: 0;
+}
+
+.post-body a[data-footnote-ref] {
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.post-body a[data-footnote-ref]::before {
+  content: "[";
+}
+
+.post-body a[data-footnote-ref]::after {
+  content: "]";
+}
+
+.post-body a[data-footnote-ref]:hover {
+  color: var(--ink);
+}
+
+.post-body .footnotes {
+  margin-top: 3rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.5rem;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+/* The "Footnotes" label stays for screen readers (sr-only) and takes no space. */
+.post-body .footnotes h2 {
+  margin: 0;
+}
+
+.post-body .footnotes ol {
+  margin-top: 0;
+}
+
+.post-body .footnotes li {
+  scroll-margin-top: 5rem;
+}
+
+.post-body .footnotes li:target {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-radius: 4px;
+}
+
+.post-body .footnotes li p {
+  display: inline;
+  margin: 0;
+}
+
+.post-body .footnotes a {
+  color: var(--ink-muted);
+}
+
+.post-body .footnotes a:hover {
+  color: var(--ink);
+}
+
+.post-body .footnotes a[data-footnote-backref] {
+  margin-left: 0.25rem;
+  text-decoration: none;
+}
+
+/* ---------- Sidenotes: in the left margin at xl, inline and collapsible below ---------- */
+
+@media (min-width: 80rem) {
+  .post-note {
+    float: left;
+    clear: left;
+    width: 11rem; /* the left column is 1fr of a 72rem page; 11rem fits with room to spare */
+    margin: 0.25rem 0 1rem calc(-11rem - 2.5rem); /* 2.5rem = the grid's column gap */
+    font-size: 0.8125rem;
+    line-height: 1.55;
+  }
+}
+
+/* ---------- Code blocks (rendered by CodeBlock; tokens highlighted by rehype-highlight) ---------- */
+
+.code-block {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
 }
 
 .code-block pre {
-  background: transparent !important;
+  margin: 0;
 }
 
 .code-block code {
   display: block;
+  min-width: max-content;
+  padding: 0.75rem 0;
+  counter-reset: line;
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--ink);
+  tab-size: 4;
 }
 
 .code-block .code-line {
-  display: flex;
-  align-items: flex-start;
   position: relative;
-  min-height: 1.6em;
-}
-
-.code-block .line-number {
-  font-variant-numeric: tabular-nums;
-}
-
-.code-block .line-content {
-  flex: 1;
   display: block;
+  min-height: 1.6em;
+  padding: 0 1rem 0 3.5rem;
   white-space: pre;
 }
 
-/* Add scroll offset for anchor links to account for sticky header */
-:target {
-  scroll-margin-top: 100px;
+/* Line numbers come from a CSS counter: not selectable, not read out, not copied. */
+.code-block .code-line::before {
+  counter-increment: line;
+  content: counter(line);
+  position: absolute;
+  left: 0;
+  width: 2.5rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  user-select: none;
+}
+
+/*
+ * Syntax colours: ink, ink-muted, the accent for keywords, and two quiet greys mixed from
+ * the same tokens (so they follow the theme). Every pair is checked for 4.5:1 on `surface`.
+ */
+.code-block {
+  --code-grey-1: color-mix(in srgb, var(--ink) 80%, var(--surface));
+  --code-grey-2: color-mix(in srgb, var(--ink) 66%, var(--surface));
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-doctag,
+.hljs-meta .hljs-keyword {
+  color: var(--accent);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-char,
+.hljs-meta .hljs-string {
+  color: var(--code-grey-1);
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-template-variable {
+  color: var(--code-grey-2);
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-type,
+.hljs-built_in,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.hljs-meta {
+  color: var(--ink-muted);
+}
+
+.hljs-addition {
+  color: var(--accent);
+}
+
+.hljs-deletion {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 600;
+}
+
+.hljs-link {
+  text-decoration: underline;
 }

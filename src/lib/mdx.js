@@ -5,6 +5,73 @@ import readingTime from "reading-time";
 
 const contentDirectory = path.join(process.cwd(), "src/content/blog");
 
+// Fixed locale and zone: labels are built at build time and must match on the client.
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/**
+ * "25 Oct 2025". Call it in getStaticProps and pass the string down.
+ * @param {string} date - ISO date from the post's frontmatter
+ * @returns {string} The label, or "" if the date is not valid
+ */
+export function formatPostDate(date) {
+  const parsed = new Date(date);
+  return Number.isNaN(parsed.getTime()) ? "" : dateFormat.format(parsed);
+}
+
+/**
+ * A post trimmed to what the index renders. getAllPosts() returns the whole body in
+ * `content`, and getStaticProps serialises everything it returns into the page.
+ * @param {Object} post - A post from getAllPosts()
+ * @returns {Object} Serialisable index entry (no undefined values)
+ */
+export function toIndexEntry(post) {
+  return {
+    slug: post.slug,
+    title: post.title,
+    date: post.date,
+    dateLabel: formatPostDate(post.date),
+    author: post.author,
+    emoji: post.emoji,
+    preview: post.preview,
+    tags: post.tags,
+    readingTime: post.readingTime,
+  };
+}
+
+/**
+ * Rehype plugin: collects the h1 to h5 headings (id, text, level) into `headings`, for the
+ * table of contents. A body h1 is listed, and rendered, as an h2 (the post header owns the
+ * page's h1; see mdxComponents). Run it after rehype-slug, so the ids are exactly the ones in the page,
+ * and before rehype-autolink-headings, so the anchors are not part of the text. Footnote
+ * references (<sup>) are left out of the text.
+ * @param {Array} headings - Filled in place
+ */
+export function rehypeCollectHeadings(headings) {
+  const textOf = (node) => {
+    if (node.type === "text") return node.value;
+    if (node.type === "element" && node.tagName === "sup") return "";
+    return (node.children || []).map(textOf).join("");
+  };
+
+  const visit = (node) => {
+    if (node.type === "element" && /^h[1-5]$/.test(node.tagName) && node.properties?.id) {
+      headings.push({
+        id: String(node.properties.id),
+        text: textOf(node).trim(),
+        level: Math.max(2, Number(node.tagName[1])),
+      });
+    }
+    (node.children || []).forEach(visit);
+  };
+
+  return (tree) => visit(tree);
+}
+
 /**
  * Get all blog posts from the content directory
  * @returns {Array} Array of blog post objects with metadata

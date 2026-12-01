@@ -1,6 +1,9 @@
 const widths = {
   wide: "max-w-wide",
   measure: "max-w-measure",
+  // Blog post: a 65ch column with a sidenote margin on the left and a table of contents on
+  // the right (xl and up). Wider than `wide`, so it has its own step.
+  post: "max-w-[72rem]",
 };
 
 /**
@@ -8,7 +11,8 @@ const widths = {
  * never set their own outer spacing.
  *
  * @param {Object} props
- * @param {"wide"|"measure"} [props.width] - `wide` for lists, `measure` for reading.
+ * @param {"wide"|"measure"|"post"} [props.width] - `wide` for lists, `measure` for reading,
+ *   `post` for a blog post with margin columns.
  */
 export default function Page({ width = "wide", className = "", children }) {
   return (
