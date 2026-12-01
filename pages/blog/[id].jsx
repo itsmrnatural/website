@@ -113,8 +113,9 @@ function Comments() {
 
 /**
  * Individual blog post page.
- * At xl and up: sidenotes in the left margin, a 65ch column, the table of contents on the
- * right. Below xl: one column, the table of contents folded into a disclosure, sidenotes inline.
+ * At xl and up: sidenotes in the left margin, a 45rem (720px) column, the table of contents
+ * on the right. Below xl: one column, the table of contents folded into a disclosure,
+ * sidenotes inline.
  * @param {Object} props
  * @param {Object} props.post - Post metadata (no body)
  * @param {Object} props.mdxSource - Serialized MDX
@@ -137,7 +138,7 @@ export default function BlogPost({ post, mdxSource, headings }) {
 
       <Reveal>
         <Page width="post">
-          <div className="mx-auto w-full max-w-measure xl:grid xl:max-w-none xl:grid-cols-[minmax(0,1fr)_minmax(0,65ch)_minmax(0,1fr)] xl:gap-x-10">
+          <div className="mx-auto w-full max-w-[45rem] xl:grid xl:max-w-none xl:grid-cols-[minmax(0,1fr)_minmax(0,45rem)_minmax(0,1fr)] xl:gap-x-10">
             <article className="space-y-8 xl:col-start-2">
               <div className="space-y-6">
                 <Button href="/blog" variant="ghost" size="sm" className="-ml-3">
@@ -153,7 +154,7 @@ export default function BlogPost({ post, mdxSource, headings }) {
                     src={post.image}
                     alt=""
                     fill
-                    sizes="(min-width: 1280px) 65ch, 100vw"
+                    sizes="(min-width: 1280px) 45rem, 100vw"
                     className="object-cover"
                   />
                 </figure>
