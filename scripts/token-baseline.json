@@ -16,12 +16,6 @@
       "dark": 22,
       "palette": 7
     },
-    "pages/blog/index.jsx": {
-      "coffee": 54,
-      "dark": 57,
-      "palette": 46,
-      "text-size": 2
-    },
     "pages/index.jsx": {
       "coffee": 49,
       "dark": 35,
