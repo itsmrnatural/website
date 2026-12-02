@@ -18,6 +18,10 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
  * @param {Object} props.pageProps - Props for the active page
  * @returns {JSX.Element} The application wrapper
  */
+// Analytics only exists on Vercel; the build inlines this flag, so local production
+// starts do not request scripts that 404 and still exercise the rest of the page.
+const onVercel = process.env.NEXT_PUBLIC_ON_VERCEL === "1";
+
 function MyApp({ Component, pageProps }) {
   // No manual prefetching: the header's <Link>s are always in view, and Next prefetches them.
   return (
@@ -34,8 +38,12 @@ function MyApp({ Component, pageProps }) {
           <Component {...pageProps} />
         </Shell>
       )}
-      <Analytics />
-      <SpeedInsights />
+      {onVercel && (
+        <>
+          <Analytics />
+          <SpeedInsights />
+        </>
+      )}
     </ThemeProvider>
   );
 }
