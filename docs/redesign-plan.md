@@ -1,6 +1,6 @@
 # Website Redesign Plan: Personality Without the Clichés
 
-For itsmrnatural/website · Next.js Pages Router, Tailwind v4, Framer Motion · Nov 28, 2026
+For itsmrnatural/website · Next.js Pages Router, Tailwind v4 · Nov 28, 2026
 
 > Saved as the working source of truth. Update the **Status** section as phases land.
 > Do not sand down the copy voice. Preserve routes, slugs and nav labels.
@@ -147,8 +147,8 @@ The equalizer is the only permitted infinite animation, only while playing, off 
 motion. Replaces the floating avatar bubble. Discord status lives on as a small dot and word in
 the footer.
 
-One detail ties it together: the active nav item is marked by a thin underline that slides
-between items (Framer Motion `layoutId`). The only decorative motion in the shell.
+One detail ties it together: the active nav item is marked by a thin underline that draws in
+with CSS when the route changes. The only decorative motion in the shell.
 
 ### Deliberately not doing
 
@@ -405,10 +405,40 @@ emoji/illustration, fix the Link, offer real exits to Home, Projects and Blog.
 - [x] Phase 3 — Home, Projects, About, Blog index, Blog post, errors
   - Core pages merged from `phase3-core` in `cb5f7c9`; blog merged from `phase3-blog` in
     `faa3c31`. The token baseline is empty: every file is on the semantic tokens.
-- [ ] Phase 4 — a11y, perf, screenshots, design review
+- [x] Phase 4 — a11y, perf, screenshots, design review
+  - **Rollback point:** `phase3-done` was tagged before the pass.
+  - **Cleanup:** deleted the unused `LanyardStatus` stub, the unreferenced 512px icon, the
+    `use-lanyard` dependency, the framer-motion dependency, the dead `Shell` fallback and the
+    legacy imgur/Discord image hosts. The avatar is now a self-hosted 6KB WebP still. `files.zip`
+    and `website.zip` moved to `~/Developer/website-archives/` outside the repo.
+  - **Bundle:** the build now runs `next build --webpack` because Turbopack emitted a second copy
+    of the shared Headless UI/icon and React DOM chunks for the app and page entries. First-load
+    JS (gzip, from `build-manifest.json`; local build without the Vercel analytics scripts):
+    Home 165.2 KB (Phase 0 222.7), `/projects` 155.6 (179.1), `/aboutme` 155.9, `/blog` 154.1
+    (221.2), post 163.3 (270.3); shared 153.3 (158.5).
+  - **Performance:** Lighthouse 12, mobile, simulated throttling: Home 99 / LCP 2.3s, `/projects`
+    98 / 2.3s, `/aboutme` 99 / 2.3s, `/blog` 98 / 2.5s, post 98 / 2.5s; CLS 0 and TBT 10–90ms
+    everywhere, accessibility 100. With DevTools throttling Home is 99 / 1.8s / 20ms.
+  - **Accessibility:** axe reports zero violations on every route, both themes, 390/768/1280,
+    including `/kit`. The keyboard run checks the skip link, 24 tab stops per page, the mobile
+    menu opening and closing on Escape, accessible names and reduced motion. The pass also fixed
+    the footnote target size, long-title wrapping and the Now line sr-only overflow.
+  - **Screenshots:** `verify-out/{light,dark}/{390,768,1280}` for every route.
+  - **Design review:** passed. The only visibly unfinished thing is the owner copy below; the
+    layout, type and density are specific to this site. No structural change survived review.
+  - **Integrity:** routes and labels unchanged; `pnpm lint`, `pnpm check`, `pnpm build` and
+    `pnpm verify` are clean. No 200 page logs a console error or page error; the six
+    `/nonexistent` runs log the intentional 404 response itself. Vercel analytics loads only
+    when the deployment flag is present, so local builds no longer request the two missing
+    `/_vercel/*` scripts.
+  - **Owner inputs still outstanding:** the two `src/config/featured.js` blurbs (shown on Home
+    and `/projects`) and the three `pages/aboutme.jsx` paragraphs. `grep -rn "TODO(owner)" src`
+    lists exactly those files.
 
 ### Working notes
 
 - Baseline screenshots live in `.redesign/baseline/` (untracked).
-- Branch: `redesign/minimal-editorial`.
-- Keep `website.zip` untouched; it is the original archive and is untracked.
+- The work is merged on `main`; `pre-redesign` is the original rollback point and `phase3-done`
+  marks the start of the Phase 4 pass.
+- The original `files.zip` and `website.zip` live in `~/Developer/website-archives/`. A newer
+  14MB `website.zip` appeared in the repo root on Dec 2 and is left untracked.
