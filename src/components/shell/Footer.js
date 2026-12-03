@@ -5,7 +5,7 @@ const sourceUrl = site.socials.find((social) => social.id === "source")?.href;
 
 /**
  * Site footer: the sign-off and one quiet line with the copyright, licence and source.
- * Contact links live on Home, and the GPG key lives on About, so neither is repeated here.
+ * Contact links and the GPG key live on About, so neither is repeated here.
  * The copyright keeps the real name, per the decision log; the wordmark elsewhere says Natural.
  */
 export default function Footer() {

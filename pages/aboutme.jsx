@@ -1,6 +1,26 @@
+import {
+  Code,
+  DiscordLogo,
+  EnvelopeSimple,
+  GithubLogo,
+  LinkedinLogo,
+} from "@phosphor-icons/react";
 import Seo from "@components/Seo";
 import VerifyMe from "@components/shell/VerifyMe";
-import { Ledger, LedgerRow, Page, PageHeader, Reveal, Section } from "@components/ui";
+import LastFm from "@components/ui/icons/LastFm";
+import { Button, Icon, Ledger, LedgerRow, Page, PageHeader, Reveal, Section } from "@components/ui";
+import { site } from "@config/site";
+
+const socialIcons = {
+  github: GithubLogo,
+  linkedin: LinkedinLogo,
+  discord: DiscordLogo,
+  lastfm: LastFm,
+  leetcode: Code,
+};
+
+// Contact is one list, one place. Source belongs next to the licence in the footer.
+const contacts = site.socials.filter((social) => social.id !== "source");
 
 const intro =
   "So, I don't have much to write here. But I guess welcome to my site. I'll fix this section one day, hopefully.";
@@ -93,6 +113,29 @@ export default function AboutMe() {
 
           <Section title="Verify me">
             <VerifyMe />
+          </Section>
+
+          <Section title="Contact">
+            <ul role="list" className="flex flex-wrap gap-3">
+              <li>
+                <Button href={`mailto:${site.email}`} size="sm">
+                  <Icon as={EnvelopeSimple} size={16} />
+                  {site.email}
+                </Button>
+              </li>
+              {contacts.map((social) => {
+                const SocialIcon = socialIcons[social.id];
+                return (
+                  <li key={social.id}>
+                    <Button href={social.href} external size="sm">
+                      {SocialIcon && <Icon as={SocialIcon} size={16} />}
+                      <span>{social.label}</span>
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
           </Section>
         </Page>
       </Reveal>
