@@ -28,32 +28,31 @@ const sortOptions = [
 const DAY = 86_400_000;
 
 /**
- * "updated 3 days ago", measured from when the page was generated, not from the
- * visitor's clock. The server HTML and the hydrated page therefore always agree.
+ * "3d ago", measured from when the page was generated, not from the visitor's
+ * clock. The server HTML and the hydrated page therefore always agree.
  */
 export function updatedLabel(pushedAt, now) {
   const then = Date.parse(pushedAt);
   if (!pushedAt || Number.isNaN(then) || Number.isNaN(now)) return null;
 
   const days = Math.max(0, Math.floor((now - then) / DAY));
-  if (days < 1) return "updated today";
-  if (days === 1) return "updated yesterday";
-  if (days < 30) return `updated ${days} days ago`;
+  if (days < 1) return "today";
+  if (days === 1) return "1d ago";
+  if (days < 30) return `${days}d ago`;
 
   const months = Math.floor(days / 30);
-  if (months < 12) return `updated ${months} ${months === 1 ? "month" : "months"} ago`;
+  if (months < 12) return `${months}mo ago`;
 
   const years = Math.floor(days / 365);
-  return `updated ${years} ${years === 1 ? "year" : "years"} ago`;
+  return `${years}y ago`;
 }
 
 const plural = (count, one, many) => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 
-/** "C · 3 stars · updated 3 days ago": zero counts are left out rather than shown as 0. */
+/** "3 stars · 3d ago": zero counts are left out rather than shown as 0. */
 export function repoMeta(repo, now, status) {
   return [
     status,
-    repo?.language,
     repo?.stars > 0 && plural(repo.stars, "star", "stars"),
     repo?.forks > 0 && plural(repo.forks, "fork", "forks"),
     repo && updatedLabel(repo.pushedAt, now),
@@ -237,12 +236,17 @@ export default function Repositories({ repos, now, status = "ready", onRetry }) 
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {languages.length > 1 && (
-          <div role="group" aria-label="Filter by language" className="flex flex-wrap gap-2">
-            <Chip active={language === null} onClick={() => setLanguage(null)}>
+          <div role="group" aria-label="Filter by language" className="flex flex-wrap gap-1.5">
+            <Chip size="sm" active={language === null} onClick={() => setLanguage(null)}>
               All
             </Chip>
             {languages.map((name) => (
-              <Chip key={name} active={language === name} onClick={() => setLanguage(language === name ? null : name)}>
+              <Chip
+                key={name}
+                size="sm"
+                active={language === name}
+                onClick={() => setLanguage(language === name ? null : name)}
+              >
                 {name}
               </Chip>
             ))}

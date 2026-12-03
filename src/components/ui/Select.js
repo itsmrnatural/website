@@ -6,7 +6,7 @@ const triggerClasses = {
   control:
     "inline-flex w-full items-center justify-between gap-2.5 h-10 px-3 rounded-control border border-rule-strong bg-surface text-body text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-fast cursor-pointer",
   ghost:
-    "inline-flex items-center gap-2 h-8 font-mono text-meta text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-fast cursor-pointer",
+    "inline-flex items-center justify-between gap-2 h-6 px-2.5 rounded-chip border border-rule bg-transparent font-mono text-micro text-ink-muted hover:border-ink/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-fast cursor-pointer",
 };
 
 export default function Select({
@@ -34,7 +34,9 @@ export default function Select({
             {prefix && <span>{prefix}</span>}
             {leadingIcon && <Icon as={leadingIcon} size={16} className="text-ink-muted" />}
             {selected?.icon && <Icon as={selected.icon} size={16} className="text-ink-muted" />}
-            <span className="truncate">{selected?.label}</span>
+            <span className={variant === "ghost" ? "truncate text-ink" : "truncate"}>
+              {selected?.label}
+            </span>
           </span>
           <Icon as={CaretDown} size={variant === "ghost" ? 12 : 14} className="text-ink-muted" />
         </ListboxButton>
