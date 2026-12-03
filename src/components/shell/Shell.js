@@ -7,7 +7,7 @@ import Footer from "./Footer";
  */
 export default function Shell({ children }) {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-viewport flex flex-col">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[60] focus:rounded-control focus:border focus:border-rule-strong focus:bg-surface focus:px-4 focus:py-2 focus:text-body focus:text-ink"

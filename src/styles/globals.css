@@ -38,7 +38,7 @@
   --text-lead--line-height: 1.55;
   --text-h2: 1.75rem;
   --text-h2--line-height: 1.2;
-  --text-display: clamp(2.5rem, 6vw, 4.25rem);
+  --text-display: clamp(2.5rem, calc(6vw / var(--site-zoom)), 4.25rem);
   --text-display--line-height: 1.02;
 
   /* Two radii. Pills and avatars use rounded-full. */
@@ -92,9 +92,17 @@
   --header-height: 3.5rem;
 }
 
+/* The site renders at 80%, the same as a browser zoomed to 80%. `zoom` scales
+   layout, type, spacing and images; the few viewport-unit rules divide by this
+   because `vh`/`vw` resolve before the zoom is applied. */
+:root {
+  --site-zoom: 0.8;
+}
+
 html {
   /* Keeps a focused element or an in-page anchor clear of the sticky header. */
   scroll-padding-top: calc(var(--header-height) + 1rem);
+  zoom: var(--site-zoom);
 }
 
 @utility duration-fast {
@@ -107,6 +115,17 @@ html {
 
 @utility duration-slow {
   transition-duration: var(--duration-slow);
+}
+
+/* `min-h-screen` resolves `100vh` before the zoom, leaving a strip of empty paper
+   on short pages. This keeps the frame at least a full (zoomed) viewport tall. */
+@utility min-h-viewport {
+  min-height: calc(100vh / var(--site-zoom));
+}
+
+/* Menus must fit the real viewport width, not the pre-zoom `100vw`. */
+@utility max-w-viewport {
+  max-width: calc(100vw / var(--site-zoom) - 2rem);
 }
 
 /* Page canvas follows the semantic tokens */

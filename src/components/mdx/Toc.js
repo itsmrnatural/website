@@ -59,7 +59,7 @@ function TocList({ headings, activeId }) {
             <a
               href={`#${heading.id}`}
               aria-current={current ? "location" : undefined}
-              className={`block border-l-2 py-1 pl-3 text-meta leading-snug transition-colors duration-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              className={`flex min-h-8 items-center border-l-2 py-1 pl-3 text-meta leading-snug transition-colors duration-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 current
                   ? "border-ink font-medium text-ink"
                   : "border-transparent text-ink-muted hover:text-ink"
@@ -82,7 +82,7 @@ function TocList({ headings, activeId }) {
  */
 export function Toc({ headings, activeId }) {
   return (
-    <nav aria-label="On this page" className="sticky top-20 max-h-[calc(100vh-7rem)] overflow-y-auto">
+    <nav aria-label="On this page" className="toc-nav sticky top-20 overflow-y-auto">
       <p className="mb-2 font-mono text-meta uppercase tracking-wider text-ink-muted">On this page</p>
       <TocList headings={headings} activeId={activeId} />
     </nav>

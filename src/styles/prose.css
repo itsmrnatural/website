@@ -9,6 +9,11 @@
  * radius-control (8px).
  */
 
+/* The sticky table of contents: `100vh` resolves before the site zoom, so divide it. */
+.toc-nav {
+  max-height: calc(100vh / var(--site-zoom) - 7rem);
+}
+
 /* ---------- Body: a 45rem column at 17px / 1.7 ---------- */
 
 .post-body {

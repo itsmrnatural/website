@@ -20,7 +20,7 @@ export default function Menu({
       </MenuButton>
 
       <MenuItems
-        className={`absolute ${align === "left" ? "left-0" : "right-0"} mt-1.5 z-50 min-w-44 w-max max-w-[calc(100vw-2rem)] rounded-control border border-rule bg-surface p-1 focus:outline-none`}
+        className={`absolute ${align === "left" ? "left-0" : "right-0"} mt-1.5 z-50 min-w-44 w-max max-w-viewport rounded-control border border-rule bg-surface p-1 focus:outline-none`}
       >
         {items.map((item) => {
           const itemClasses =
