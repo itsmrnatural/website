@@ -3,7 +3,7 @@ import { CaretDown, CaretUp, Check, Copy } from "@phosphor-icons/react";
 import Button from "./ui/Button";
 import Icon from "./ui/Icon";
 
-/** More lines than this start collapsed. The collapsed height (max-h-[11.25rem]) is 8 lines of 1.6 x 13px plus the 0.75rem top padding. */
+/** More lines than this start collapsed. The collapsed height (max-h-[10rem]) is 8 lines of 1.45 x 13px plus the 0.5rem top padding. */
 const COLLAPSE_ABOVE = 15;
 
 // Display names for the fence languages that are not simply upper-cased.
@@ -83,19 +83,22 @@ function splitLines(node) {
 }
 
 /**
- * A fenced code block in a post: language label, copy button, line numbers, and a collapse
- * for long listings. The tokens are highlighted at build time by rehype-highlight (see
- * pages/blog/[id].jsx), so no highlighter ships to the browser; the colours are in prose.css.
+ * A fenced code block in a post: a header bar (optional title on the left; language and copy
+ * button on the right), line numbers, and a collapse for long listings. A title comes from the
+ * fence, as in ```c title="partition.c" (see rehypeCodeTitle in src/lib/mdx.js). The tokens are
+ * highlighted at build time by rehype-highlight (see pages/blog/[id].jsx), so no highlighter
+ * ships to the browser; the colours are the --syn-* tokens, applied in prose.css.
  */
 export default function CodeBlock({ children }) {
   const [status, setStatus] = useState("idle"); // idle | copied | failed
   const timer = useRef(null);
   const regionId = useId();
 
-  const { codeString, language, lines } = useMemo(() => {
+  const { codeString, language, lines, title } = useMemo(() => {
     const code = Children.toArray(children).find(isValidElement);
     const className = code?.props?.className || "";
     const match = className.match(/language-([\w-]+)/);
+    const title = code?.props?.["data-title"] || "";
 
     const split = splitLines(code?.props?.children ?? "");
     // The source ends with a newline, which is not a line of its own.
@@ -105,6 +108,7 @@ export default function CodeBlock({ children }) {
       codeString: textOf(code?.props?.children ?? "").replace(/\n$/, ""),
       language: match ? match[1] : "plaintext",
       lines: split,
+      title,
     };
   }, [children]);
 
@@ -127,15 +131,20 @@ export default function CodeBlock({ children }) {
 
   return (
     <div className="code-block">
-      <div className="flex items-center justify-between gap-3 border-b border-rule py-1 pl-4 pr-2">
-        <span className="font-mono text-meta text-ink-muted">{label}</span>
-        <Button variant="ghost" size="sm" onClick={copy}>
-          <Icon as={status === "copied" ? Check : Copy} size={14} />
-          <span aria-live="polite">
-            {status === "copied" ? "Copied" : status === "failed" ? "Copy failed" : "Copy"}
-          </span>
-          <span className="sr-only">{label} code</span>
-        </Button>
+      <div className="flex items-center justify-between gap-3 border-b border-rule py-0.5 pl-3 pr-1.5">
+        {title && <span className="min-w-0 truncate font-mono text-meta text-ink">{title}</span>}
+        <div className="ml-auto flex shrink-0 items-center gap-1 [&>button]:h-7 [&>button]:px-2">
+          <span className="font-mono text-meta lowercase text-ink-muted">{label}</span>
+          <Button variant="ghost" size="sm" onClick={copy}>
+            <Icon as={status === "copied" ? Check : Copy} size={14} />
+            <span aria-live="polite">
+              {status === "copied" ? "Copied" : status === "failed" ? "Copy failed" : "Copy"}
+            </span>
+            <span className="sr-only">
+              {title ? `${title}, ${label} code` : `${label} code`}
+            </span>
+          </Button>
+        </div>
       </div>
 
       {/* Focusable so the keyboard can scroll long lines. */}
@@ -143,7 +152,7 @@ export default function CodeBlock({ children }) {
         id={regionId}
         tabIndex={0}
         className={`overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
-          collapsed ? "max-h-[11.25rem] overflow-y-hidden" : ""
+          collapsed ? "max-h-[10rem] overflow-y-hidden" : ""
         }`}
       >
         <pre>
@@ -158,7 +167,7 @@ export default function CodeBlock({ children }) {
       </div>
 
       {collapsible && (
-        <div className="border-t border-rule">
+        <div className="border-t border-rule [&>button]:h-7">
           <Button
             variant="ghost"
             size="sm"

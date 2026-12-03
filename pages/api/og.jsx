@@ -5,8 +5,8 @@ import { site } from "@config/site";
 import { formatPostDate, getPostBySlug } from "@lib/mdx";
 
 /*
- * Open Graph image for a blog post: the same flat cover as the post header (first tag, date,
- * title), drawn with Satori through next/og.
+ * Open Graph image for a blog post: a flat card (first tag, date, title) drawn with Satori
+ * through next/og.
  *
  *  - Colours are read from the light tokens in src/styles/globals.css at request time, so
  *    there is no second copy of any hex value here to drift from the design tokens.

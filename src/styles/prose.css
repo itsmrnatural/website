@@ -306,11 +306,11 @@
 .code-block code {
   display: block;
   min-width: max-content;
-  padding: 0.75rem 0;
+  padding: 0.5rem 0;
   counter-reset: line;
   font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.8125rem;
-  line-height: 1.6;
+  line-height: 1.45;
   color: var(--ink);
   tab-size: 4;
 }
@@ -318,8 +318,8 @@
 .code-block .code-line {
   position: relative;
   display: block;
-  min-height: 1.6em;
-  padding: 0 1rem 0 3.5rem;
+  min-height: 1.45em;
+  padding: 0 0.75rem 0 3rem;
   white-space: pre;
 }
 
@@ -329,7 +329,7 @@
   content: counter(line);
   position: absolute;
   left: 0;
-  width: 2.5rem;
+  width: 2.25rem;
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
   text-align: right;

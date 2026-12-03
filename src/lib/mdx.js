@@ -73,6 +73,27 @@ export function rehypeCollectHeadings(headings) {
 }
 
 /**
+ * Rehype plugin: lets a fence carry a title, as in ```c title="partition.c". The text after
+ * the language (the fence's "meta") is not kept by MDX, so the title is copied onto the
+ * <code> element as `data-title`, which CodeBlock shows in its header bar. Put the language
+ * first: the title is only read when the fence has one.
+ * @returns {Function} Rehype transformer
+ */
+export function rehypeCodeTitle() {
+  const visit = (node) => {
+    if (node.type === "element" && node.tagName === "pre") {
+      const code = (node.children || []).find((child) => child.type === "element" && child.tagName === "code");
+      const meta = code?.data?.meta;
+      const match = typeof meta === "string" && meta.match(/\btitle=(?:"([^"]*)"|'([^']*)')/);
+      if (match) code.properties = { ...code.properties, dataTitle: match[1] ?? match[2] };
+    }
+    (node.children || []).forEach(visit);
+  };
+
+  return (tree) => visit(tree);
+}
+
+/**
  * Get all blog posts from the content directory
  * @returns {Array} Array of blog post objects with metadata
  */

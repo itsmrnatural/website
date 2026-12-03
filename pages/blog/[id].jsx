@@ -13,49 +13,34 @@ import ReadingProgress from "@components/ReadingProgress";
 import { mdxComponents } from "@components/mdx";
 import { Toc, TocInline, useActiveHeading } from "@components/mdx/Toc";
 import { Button, Chip, Icon, Meta, Page, Reveal } from "@components/ui";
-import { formatPostDate, getAllPosts, getPostBySlug, rehypeCollectHeadings } from "@lib/mdx";
+import { formatPostDate, getAllPosts, getPostBySlug, rehypeCodeTitle, rehypeCollectHeadings } from "@lib/mdx";
 import { useTheme } from "@lib/ThemeContext";
 
 // Loaded only once the comments are near the viewport, and never on the server.
 const Giscus = dynamic(() => import("@giscus/react"), { ssr: false });
 
 /**
- * The post header, which is also the cover: a flat panel generated from the frontmatter
- * (first tag, date, title). pages/api/og.jsx draws the same cover as an image for link previews.
+ * The post header: one quiet row (date, reading time, every tag), the title, and the post's
+ * one-line preview under it. No panel; the type does the work. The social card for link
+ * previews is drawn separately by pages/api/og.jsx.
  */
 function PostHeader({ post }) {
-  const [firstTag, ...otherTags] = post.tags;
-
   return (
-    <header className="space-y-6 rounded-control border border-rule bg-surface p-6 sm:p-8">
-      <div className="flex items-start justify-between gap-4">
+    <header className="space-y-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Meta>
-          {firstTag && <>{firstTag} · </>}
-          <time dateTime={post.date}>{post.dateLabel}</time>
+          <time dateTime={post.date}>{post.dateLabel}</time> · {post.readingTime}
         </Meta>
-        {post.emoji && (
-          <span aria-hidden="true" className="text-lead leading-none">
-            {post.emoji}
-          </span>
-        )}
+        {post.tags.map((tag) => (
+          <Chip key={tag}>{tag}</Chip>
+        ))}
       </div>
 
       <h1 className="text-display font-bold tracking-tight text-ink text-balance hyphens-auto break-words">
         {post.title}
       </h1>
 
-      <div className="space-y-3">
-        <Meta>
-          {post.author} · {post.readingTime}
-        </Meta>
-        {otherTags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {otherTags.map((tag) => (
-              <Chip key={tag}>{tag}</Chip>
-            ))}
-          </div>
-        )}
-      </div>
+      {post.preview && <p className="text-lead text-ink-muted text-pretty">{post.preview}</p>}
     </header>
   );
 }
@@ -113,9 +98,9 @@ function Comments() {
 
 /**
  * Individual blog post page.
- * At xl and up: sidenotes in the left margin, a 45rem (720px) column, the table of contents
- * on the right. Below xl: one column, the table of contents folded into a disclosure,
- * sidenotes inline.
+ * At xl and up: the back link and sidenotes in the left margin, a 45rem (720px) column, the
+ * table of contents on the right. Below xl: one column, the back link above the header, the
+ * table of contents folded into a disclosure, sidenotes inline.
  * @param {Object} props
  * @param {Object} props.post - Post metadata (no body)
  * @param {Object} props.mdxSource - Serialized MDX
@@ -139,9 +124,17 @@ export default function BlogPost({ post, mdxSource, headings }) {
       <Reveal>
         <Page width="post">
           <div className="mx-auto w-full max-w-[45rem] xl:grid xl:max-w-none xl:grid-cols-[minmax(0,1fr)_minmax(0,45rem)_minmax(0,1fr)] xl:gap-x-10">
+            {/* xl and up: the back link sits in the empty left margin, level with the header. */}
+            <div className="hidden xl:col-start-1 xl:row-start-1 xl:block xl:self-start">
+              <Button href="/blog" variant="ghost" size="sm" className="-ml-3">
+                <Icon as={ArrowLeft} size={14} />
+                Back to Blog
+              </Button>
+            </div>
+
             <article className="space-y-8 xl:col-start-2">
               <div className="space-y-6">
-                <Button href="/blog" variant="ghost" size="sm" className="-ml-3">
+                <Button href="/blog" variant="ghost" size="sm" className="-ml-3 xl:hidden">
                   <Icon as={ArrowLeft} size={14} />
                   Back to Blog
                 </Button>
@@ -220,6 +213,7 @@ export async function getStaticProps({ params }) {
     mdxOptions: {
       remarkPlugins: [remarkGfm],
       rehypePlugins: [
+        rehypeCodeTitle, // ```c title="x.c" -> data-title on the <code>, read by CodeBlock
         rehypeHighlight, // highlighting happens here, once, not in the browser
         rehypeSlug,
         [rehypeCollectHeadings, headings],
