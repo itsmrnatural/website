@@ -4,23 +4,22 @@ import PresenceStatus from "./PresenceStatus";
 const sourceUrl = site.socials.find((social) => social.id === "source")?.href;
 
 /**
- * Site footer: the sign-off and one quiet line with the copyright, licence and source.
- * Contact links and the GPG key live on About, so neither is repeated here.
- * The copyright keeps the real name, per the decision log; the wordmark elsewhere says Natural.
+ * Site footer: the sign-off and one quiet line naming the author, with the source and
+ * licence. Contact links and the GPG key live on About, so neither is repeated here.
+ * The author line keeps the real name, per the decision log; the wordmark elsewhere
+ * says Natural.
  */
 export default function Footer() {
   return (
     <footer className="border-t border-rule">
-      <div className="mx-auto w-full max-w-wide px-4 py-8 sm:px-6">
-        <p className="max-w-measure text-lead font-semibold tracking-tight text-ink">
+      <div className="mx-auto w-full max-w-wide px-4 py-6 sm:px-6">
+        <p className="max-w-measure text-lead font-semibold leading-snug tracking-tight text-ink">
           {site.signOff}
         </p>
 
-        <div className="mt-6 flex flex-col gap-x-8 gap-y-2 text-meta text-ink-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-x-8 gap-y-1 text-meta text-ink-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <p>
-            <span suppressHydrationWarning>
-              &copy; {new Date().getFullYear()} {site.realName}.
-            </span>{" "}
+            <span>Written by {site.firstName}.</span>{" "}
             {sourceUrl ? (
               <a
                 href={sourceUrl}
