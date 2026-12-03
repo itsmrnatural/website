@@ -43,7 +43,7 @@ const postMeta = (post) => (
  */
 function FeaturedPost({ post }) {
   return (
-    <article className="space-y-4 border-y border-rule py-8">
+    <article className="space-y-4 border-y border-rule py-6">
       <Meta>{postMeta(post)}</Meta>
       <h2 className="text-h2 font-semibold tracking-tight text-ink text-balance">
         <Link

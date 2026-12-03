@@ -139,7 +139,7 @@ export default function BlogPost({ post, mdxSource, headings }) {
               </Button>
             </div>
 
-            <article className="space-y-8 xl:col-start-2">
+            <article className="space-y-6 xl:col-start-2">
               <div className="space-y-6">
                 <Button href="/blog" variant="ghost" size="sm" className="-ml-3 xl:hidden">
                   <Icon as={ArrowLeft} size={14} />
@@ -177,7 +177,7 @@ export default function BlogPost({ post, mdxSource, headings }) {
               </aside>
             )}
 
-            <div className="mt-14 xl:col-start-2">
+            <div className="mt-10 xl:col-start-2">
               <Comments />
             </div>
           </div>

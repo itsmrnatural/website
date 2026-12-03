@@ -71,7 +71,7 @@ export default function AboutMe() {
         <Page>
           <PageHeader title="About Me" />
 
-          <div className="space-y-6">
+          <div className="space-y-5">
             <p className="max-w-measure text-h2 font-semibold tracking-tight text-ink">{intro}</p>
             {paragraphs.map((paragraph) => (
               <p key={paragraph} className="max-w-measure text-body text-ink-muted">

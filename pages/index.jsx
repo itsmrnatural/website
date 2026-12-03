@@ -71,7 +71,7 @@ export default function Home({ latestPost }) {
 
       <Reveal>
         <Page>
-          <div className="flex flex-col-reverse gap-8 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-start sm:justify-between">
             <PageHeader
               className="min-w-0"
               eyebrow="Student · Programmer · Coffee addict"
