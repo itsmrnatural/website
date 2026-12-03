@@ -47,27 +47,36 @@ function toRepo(raw) {
 }
 
 /**
- * Public repositories of the site owner, plus those they collaborate on, trimmed to what
- * the Projects page uses. Shared by getStaticProps (pages/projects.jsx) and the handler
- * below, which the page calls only for its "Retry" button.
+ * Public repositories the site owner owns, plus the collaborator and organisation
+ * repositories the token can see, trimmed to what the Projects page uses. Non-owned
+ * repositories are marked `isContributor` and get the "contributor" chip in the list.
+ *
+ * The token is required for the wider list: the unauthenticated endpoint only returns
+ * public repositories owned by the account. Private repositories are always filtered.
+ *
+ * Shared by getStaticProps (pages/projects.jsx) and the handler below, which the page
+ * calls only for its "Retry" button.
  *
  * Throws when GitHub cannot be reached; the callers decide what to do about that.
  */
 export async function getRepositories() {
   let raw = null;
 
-  // Only repositories the owner owns: contributions to other people's projects are not
-  // this site's work. A token raises the rate limit and also returns private repositories,
-  // which are filtered out below.
+  // `/user/repos` defaults to owner + collaborator + organisation member. Keep the
+  // explicit list so the intent is clear; private repositories are filtered below.
   if (process.env.GITHUB_API_TOKEN) {
     try {
-      raw = await fetchRepos(`${GITHUB_API}/user/repos?per_page=100&sort=pushed&affiliation=owner`);
+      raw = await fetchRepos(
+        `${GITHUB_API}/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator,organization_member`,
+      );
     } catch (error) {
       console.warn(`${error.message}; falling back to the public endpoint`);
     }
   }
 
   if (!raw) {
+    // Unauthenticated: public repositories owned by the account only. Contributions
+    // cannot be listed without a token.
     raw = await fetchRepos(`${GITHUB_API}/users/${site.githubUsername}/repos?per_page=100&sort=pushed`);
   }
 
