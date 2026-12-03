@@ -47,8 +47,10 @@
   --radius-chip: 4px;
   --radius-control: 8px;
 
-  /* Three widths: wide for lists, measure for reading, post for a blog post with margins. */
+  /* Four widths: wide for lists, summary for row blurbs, measure for reading, post for a
+     blog post with margins. */
   --container-wide: 64rem;
+  --container-summary: 90ch;
   --container-measure: 65ch;
   --container-post: 72rem;
 

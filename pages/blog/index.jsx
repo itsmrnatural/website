@@ -59,7 +59,7 @@ function FeaturedPost({ post }) {
         </Meta>
       </div>
       {post.preview && (
-        <p className="mt-1.5 max-w-measure text-lead text-ink-muted">{post.preview}</p>
+        <p className="mt-1.5 max-w-summary text-lead text-ink-muted">{post.preview}</p>
       )}
       {post.tags.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">

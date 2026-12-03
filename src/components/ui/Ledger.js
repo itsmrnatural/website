@@ -47,7 +47,7 @@ export function LedgerRow({
       </div>
 
       {description && (
-        <p className="mt-1 text-body text-ink-muted max-w-measure">{description}</p>
+        <p className="mt-1 text-body text-ink-muted max-w-summary">{description}</p>
       )}
 
       {tags.length > 0 && (
