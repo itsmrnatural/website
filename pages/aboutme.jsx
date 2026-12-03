@@ -49,7 +49,7 @@ export default function AboutMe() {
 
       <Reveal>
         <Page>
-          <PageHeader title="About Me" description="Developer • Student • Severe Coffee Addict" />
+          <PageHeader title="About Me" />
 
           <div className="space-y-6">
             <p className="max-w-measure text-h2 font-semibold tracking-tight text-ink">{intro}</p>
