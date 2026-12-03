@@ -93,7 +93,7 @@ We have our fully sorted array, `arr: [2, 3, 4, 6, 7, 8, 9]`. Wonderful, just lo
 
 Implementing this in C is also quite simple, simply mind numbing I might say.
 
-```c
+```c title="quicksort.c"
 #include <stdlib.h>
 
 // forward declarations
@@ -228,7 +228,7 @@ This is significantly faster and memory efficient than the previous method. ~4x 
 
 This code is also significantly pleasing on the eyes once you understand this, I am proud of it, that is.
 
-```c
+```c title="quicksortv2.c"
 void swap(int* a, int* b) {
     int tmp = *a;
     *a = *b;
@@ -322,7 +322,7 @@ Hoare Partition
 
 ### Final code?[^4]
 
-```c 
+```c title="quicksortv3.c"
 void swap(int* a, int* b) {
     int tmp = *a;
     *a = *b;
