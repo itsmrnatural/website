@@ -5,22 +5,23 @@ import readingTime from "reading-time";
 
 const contentDirectory = path.join(process.cwd(), "src/content/blog");
 
-// Fixed locale and zone: labels are built at build time and must match on the client.
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
+// Fixed zone: labels are built at build time and must match on the client.
+const pad = (value) => String(value).padStart(2, "0");
 
 /**
- * "25 Oct 2025". Call it in getStaticProps and pass the string down.
+ * "2025.10.25". Call it in getStaticProps and pass the string down.
  * @param {string} date - ISO date from the post's frontmatter
  * @returns {string} The label, or "" if the date is not valid
  */
 export function formatPostDate(date) {
+  // Keep the literal frontmatter date: a timezone-less datetime would otherwise shift
+  // to the previous day in some zones.
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date));
+  if (iso) return `${iso[1]}.${iso[2]}.${iso[3]}`;
+
   const parsed = new Date(date);
-  return Number.isNaN(parsed.getTime()) ? "" : dateFormat.format(parsed);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return `${parsed.getUTCFullYear()}.${pad(parsed.getUTCMonth() + 1)}.${pad(parsed.getUTCDate())}`;
 }
 
 /**

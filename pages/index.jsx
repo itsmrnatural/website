@@ -5,7 +5,7 @@ import NowLine from "@components/NowLine";
 import Seo from "@components/Seo";
 import { Icon, Ledger, LedgerRow, Page, PageHeader, Reveal, Section } from "@components/ui";
 import { featured, repoUrl } from "@config/featured";
-import { getAllPosts } from "@lib/mdx";
+import { formatPostDate, getAllPosts } from "@lib/mdx";
 
 // Self-hosted still from the owner's old imgur avatar, so the page no longer waits on a
 // 1.1MB third-party GIF. Swap public/avatar.webp when the owner has a better picture.
@@ -33,14 +33,6 @@ function SectionLink({ href, children }) {
   );
 }
 
-// Fixed locale and zone: the label is built at build time and must match on the client.
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
 export async function getStaticProps() {
   const [post] = getAllPosts();
 
@@ -52,7 +44,7 @@ export async function getStaticProps() {
         preview: post.preview,
         tags: post.tags,
         date: post.date,
-        dateLabel: dateFormat.format(new Date(post.date)),
+        dateLabel: formatPostDate(post.date),
         readingTime: post.readingTime,
       }
     : null;
