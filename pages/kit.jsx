@@ -109,6 +109,7 @@ const typeScale = [
   { token: "text-h2", className: "text-h2 font-semibold tracking-tight", sample: "Heading two" },
   { token: "text-lead", className: "text-lead", sample: "Lead paragraph, one step up from body." },
   { token: "text-body", className: "text-body", sample: "Body text at seventeen pixels, Karla." },
+  { token: "text-micro", className: "text-micro font-mono", sample: "micro · 01 · 15 min read" },
   { token: "text-meta", className: "text-meta font-mono", sample: "meta · 2026-11-29 · 14 stars" },
 ];
 

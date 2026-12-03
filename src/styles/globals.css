@@ -29,7 +29,9 @@
   --font-sans: var(--font-karla), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Five type steps: meta, body, lead, h2, display. No arbitrary text-[..]. */
+  /* Six type steps: micro, meta, body, lead, h2, display. No arbitrary text-[..]. */
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.5;
   --text-meta: 0.8125rem;
   --text-meta--line-height: 1.5;
   --text-body: 1.0625rem;

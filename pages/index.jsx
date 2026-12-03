@@ -112,10 +112,10 @@ export default function Home({ latestPost }) {
                   title={latestPost.title}
                   href={`/blog/${latestPost.slug}`}
                   meta={
-                    <>
+                    <span className="text-micro">
                       <time dateTime={latestPost.date}>{latestPost.dateLabel}</time> ·{" "}
                       {latestPost.readingTime}
-                    </>
+                    </span>
                   }
                   description={latestPost.preview}
                   tags={latestPost.tags}

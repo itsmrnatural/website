@@ -43,20 +43,26 @@ const postMeta = (post) => (
  */
 function FeaturedPost({ post }) {
   return (
-    <article className="space-y-4 border-y border-rule py-6">
-      <Meta>{postMeta(post)}</Meta>
-      <h2 className="text-h2 font-semibold tracking-tight text-ink text-balance">
-        <Link
-          href={`/blog/${post.slug}`}
-          className="group inline-flex items-baseline gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          {post.emoji && <span aria-hidden="true">{post.emoji}</span>}
-          <span className="underline-offset-4 group-hover:underline">{post.title}</span>
-        </Link>
-      </h2>
-      {post.preview && <p className="max-w-measure text-lead text-ink-muted">{post.preview}</p>}
+    <article className="border-y border-rule py-5">
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <h2 className="text-h2 font-semibold tracking-tight text-ink text-balance">
+          <Link
+            href={`/blog/${post.slug}`}
+            className="group inline-flex items-baseline gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            {post.emoji && <span aria-hidden="true">{post.emoji}</span>}
+            <span className="underline-offset-4 group-hover:underline">{post.title}</span>
+          </Link>
+        </h2>
+        <Meta className="ml-auto shrink-0 whitespace-nowrap">
+          <span className="text-micro">{postMeta(post)}</span>
+        </Meta>
+      </div>
+      {post.preview && (
+        <p className="mt-1.5 max-w-measure text-lead text-ink-muted">{post.preview}</p>
+      )}
       {post.tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap gap-1.5">
           {post.tags.map((tag) => (
             <Chip key={tag}>{tag}</Chip>
           ))}
@@ -170,13 +176,20 @@ export default function Blog({ posts, tags }) {
                   />
                 ) : (
                   <Ledger>
-                    {results.map((post) => (
+                    {results.map((post, index) => (
                       <LedgerRow
                         key={post.slug}
-                        leading={post.emoji ? <span aria-hidden="true">{post.emoji}</span> : undefined}
+                        leading={
+                          <span className="inline-flex items-baseline gap-2" aria-hidden="true">
+                            <span className="font-mono text-meta text-ink-muted tabular-nums">
+                              {String(index + 1).padStart(2, "0")}
+                            </span>
+                            {post.emoji && <span>{post.emoji}</span>}
+                          </span>
+                        }
                         title={post.title}
                         href={`/blog/${post.slug}`}
-                        meta={postMeta(post)}
+                        meta={<span className="text-micro">{postMeta(post)}</span>}
                         description={post.preview || undefined}
                         tags={post.tags}
                       />
