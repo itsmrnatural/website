@@ -13,7 +13,14 @@ import ReadingProgress from "@components/ReadingProgress";
 import { mdxComponents } from "@components/mdx";
 import { Toc, TocInline, useActiveHeading } from "@components/mdx/Toc";
 import { Button, Chip, Icon, Meta, Page, Reveal } from "@components/ui";
-import { formatPostDate, getAllPosts, getPostBySlug, rehypeCodeTitle, rehypeCollectHeadings } from "@lib/mdx";
+import {
+  formatPostDate,
+  getAllPosts,
+  getPostBySlug,
+  rehypeCitationLabel,
+  rehypeCodeTitle,
+  rehypeCollectHeadings,
+} from "@lib/mdx";
 import { useTheme } from "@lib/ThemeContext";
 
 // Loaded only once the comments are near the viewport, and never on the server.
@@ -216,6 +223,7 @@ export async function getStaticProps({ params }) {
         rehypeCodeTitle, // ```c title="x.c" -> data-title on the <code>, read by CodeBlock
         rehypeHighlight, // highlighting happens here, once, not in the browser
         rehypeSlug,
+        rehypeCitationLabel, // GFM's "Footnotes" heading becomes "Citations"
         [rehypeCollectHeadings, headings],
         [
           rehypeAutolinkHeadings,

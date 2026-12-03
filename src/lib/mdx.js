@@ -94,6 +94,26 @@ export function rehypeCodeTitle() {
 }
 
 /**
+ * Rehype plugin: renames the GFM-generated "Footnotes" heading to "Citations". The heading
+ * is visually hidden, but it names the section for screen readers and the table of contents.
+ * @returns {Function} Rehype transformer
+ */
+export function rehypeCitationLabel() {
+  const visit = (node) => {
+    if (
+      node.type === "element" &&
+      node.tagName === "h2" &&
+      node.properties?.id === "footnote-label"
+    ) {
+      node.children = [{ type: "text", value: "Citations" }];
+    }
+    (node.children || []).forEach(visit);
+  };
+
+  return (tree) => visit(tree);
+}
+
+/**
  * Get all blog posts from the content directory
  * @returns {Array} Array of blog post objects with metadata
  */

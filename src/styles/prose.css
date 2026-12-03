@@ -236,7 +236,7 @@
   line-height: 1.6;
 }
 
-/* The "Footnotes" label stays for screen readers (sr-only) and takes no space. */
+/* The "Citations" label stays for screen readers (sr-only) and takes no space. */
 .post-body .footnotes h2 {
   margin: 0;
 }
