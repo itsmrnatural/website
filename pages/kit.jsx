@@ -20,6 +20,7 @@ import {
   ErrorState,
   Field,
   Icon,
+  LastFm,
   Ledger,
   LedgerRow,
   LedgerSkeleton,
@@ -33,7 +34,6 @@ import {
   Skeleton,
   Toast,
 } from "@components/ui";
-import LastFm from "@components/ui/icons/LastFm";
 import { NowLineView } from "@components/NowLine";
 import Footer from "@components/shell/Footer";
 import Header from "@components/shell/Header";
@@ -403,7 +403,7 @@ function Sheet({ scope }) {
               {[presenceStates[2], presenceStates[3], presenceStates[4], presenceStates[5]].map(
                 ({ title, presence }) => (
                   <PresenceStatusView key={title} presence={presence} />
-                ),
+                )
               )}
             </div>
           </Block>

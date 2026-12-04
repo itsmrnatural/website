@@ -1,14 +1,17 @@
-import {
-  Code,
-  DiscordLogo,
-  EnvelopeSimple,
-  GithubLogo,
-  LinkedinLogo,
-} from "@phosphor-icons/react";
+import { Code, DiscordLogo, EnvelopeSimple, GithubLogo, LinkedinLogo } from "@phosphor-icons/react";
 import Seo from "@components/Seo";
 import VerifyMe from "@components/shell/VerifyMe";
-import LastFm from "@components/ui/icons/LastFm";
-import { Button, Icon, Ledger, LedgerRow, Page, PageHeader, Reveal, Section } from "@components/ui";
+import {
+  Button,
+  Icon,
+  LastFm,
+  Ledger,
+  LedgerRow,
+  Page,
+  PageHeader,
+  Reveal,
+  Section,
+} from "@components/ui";
 import { site } from "@config/site";
 
 const socialIcons = {
@@ -142,4 +145,3 @@ export default function AboutMe() {
     </>
   );
 }
-
