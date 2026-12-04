@@ -248,10 +248,19 @@
 
 .post-body .footnotes ol {
   margin-top: 0;
+  padding-left: 2rem;
+  list-style: decimal-leading-zero;
 }
 
 .post-body .footnotes li {
+  padding-left: 0.25rem;
   scroll-margin-top: 5rem;
+}
+
+.post-body .footnotes li::marker {
+  font-family: var(--font-lilex), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
 }
 
 .post-body .footnotes li:target {
@@ -264,21 +273,41 @@
   margin: 0;
 }
 
+/* The citation text is the readable part; the backref stays quiet. */
 .post-body .footnotes a {
-  color: var(--ink-muted);
+  color: var(--ink);
+  text-decoration-color: var(--rule-strong);
 }
 
 .post-body .footnotes a:hover {
-  color: var(--ink);
+  text-decoration-color: var(--ink);
 }
 
 .post-body .footnotes a[data-footnote-backref] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.5rem;
-  min-height: 1.5rem;
-  margin-left: 0.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: 0.375rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  color: var(--ink-muted);
+  font-size: 0;
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: middle;
+}
+
+.post-body .footnotes a[data-footnote-backref]::before {
+  content: "\2191\FE0E";
+  font-family: var(--font-lilex), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+}
+
+.post-body .footnotes a[data-footnote-backref]:hover {
+  border-color: var(--rule-strong);
+  color: var(--ink);
   text-decoration: none;
 }
 
