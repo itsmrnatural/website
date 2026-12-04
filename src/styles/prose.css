@@ -249,7 +249,7 @@
 .post-body .footnotes ol {
   margin-top: 0;
   padding-left: 2rem;
-  list-style: decimal-leading-zero;
+  list-style: decimal;
 }
 
 .post-body .footnotes li {
