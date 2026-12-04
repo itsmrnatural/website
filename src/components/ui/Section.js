@@ -12,7 +12,7 @@ export default function Section({
   children,
 }) {
   return (
-    <section id={id} className={`space-y-5 ${className}`.trim()}>
+    <section id={id} className={`space-y-3 ${className}`.trim()}>
       {(title || actionLabel || action) && (
         <div className="relative flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-rule pb-3">
           {title && (
