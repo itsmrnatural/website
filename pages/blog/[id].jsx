@@ -18,6 +18,7 @@ import {
   getAllPosts,
   getPostBySlug,
   rehypeCitationLabel,
+  rehypeCodeHighlight,
   rehypeCodeTitle,
   rehypeCollectHeadings,
 } from "@lib/mdx";
@@ -77,7 +78,11 @@ function Comments() {
   }, []);
 
   return (
-    <section ref={section} aria-labelledby="comments-heading" className="border-t border-rule pt-10">
+    <section
+      ref={section}
+      aria-labelledby="comments-heading"
+      className="border-t border-rule pt-10"
+    >
       <h2 id="comments-heading" className="text-h2 font-semibold tracking-tight text-ink">
         Comments
       </h2>
@@ -221,6 +226,7 @@ export async function getStaticProps({ params }) {
       remarkPlugins: [remarkGfm],
       rehypePlugins: [
         rehypeCodeTitle, // ```c title="x.c" -> data-title on the <code>, read by CodeBlock
+        rehypeCodeHighlight, // ```c highlight="2,4-6" -> data-highlight, read by CodeBlock
         rehypeHighlight, // highlighting happens here, once, not in the browser
         rehypeSlug,
         rehypeCitationLabel, // GFM's "Footnotes" heading becomes "Citations"
@@ -261,4 +267,3 @@ export async function getStaticProps({ params }) {
     },
   };
 }
-

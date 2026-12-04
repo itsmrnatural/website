@@ -370,6 +370,21 @@
   user-select: none;
 }
 
+/* Lines named in a fence's highlight="..." meta, e.g. the lines a step refers to. */
+.code-block .code-line.is-highlighted {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.code-block .code-line.is-highlighted::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--accent);
+}
+
 /*
  * Syntax colours: ink, ink-muted, the accent for keywords, and two quiet greys mixed from
  * the same tokens (so they follow the theme). Every pair is checked for 4.5:1 on `surface`.

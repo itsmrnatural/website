@@ -95,6 +95,25 @@ export function rehypeCodeTitle() {
 }
 
 /**
+ * Rehype plugin: lets a fence highlight lines, as in ```c highlight="2,4-6". The ranges are
+ * copied onto the <code> element as `data-highlight`, which CodeBlock reads.
+ * @returns {Function} Rehype transformer
+ */
+export function rehypeCodeHighlight() {
+  const visit = (node) => {
+    if (node.type === "element" && node.tagName === "pre") {
+      const code = (node.children || []).find((child) => child.type === "element" && child.tagName === "code");
+      const meta = code?.data?.meta;
+      const match = typeof meta === "string" && meta.match(/\bhighlight=(?:"([^"]*)"|'([^']*)')/);
+      if (match) code.properties = { ...code.properties, dataHighlight: match[1] ?? match[2] };
+    }
+    (node.children || []).forEach(visit);
+  };
+
+  return (tree) => visit(tree);
+}
+
+/**
  * Rehype plugin: renames the GFM-generated "Footnotes" heading to "Citations". The heading
  * is visually hidden, but it names the section for screen readers and the table of contents.
  * @returns {Function} Rehype transformer

@@ -49,6 +49,21 @@ const textOf = (node) => {
   return "";
 };
 
+/** Parses a fence's highlight meta ("2,4-6") into a set of 1-based line numbers. */
+function parseHighlight(value) {
+  const highlighted = new Set();
+  for (const part of String(value).split(",")) {
+    const match = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if (!match) continue;
+    const start = Number(match[1]);
+    const end = match[2] ? Number(match[2]) : start;
+    for (let line = Math.min(start, end); line <= Math.max(start, end); line++) {
+      highlighted.add(line);
+    }
+  }
+  return highlighted;
+}
+
 /**
  * Splits the highlighted children into lines. A token that runs over several lines (a block
  * comment, a template string) is closed at the end of each line and reopened on the next, so
@@ -85,7 +100,8 @@ function splitLines(node) {
 /**
  * A fenced code block in a post: a header bar (optional title on the left; language and copy
  * button on the right), line numbers, and a collapse for long listings. A title comes from the
- * fence, as in ```c title="partition.c" (see rehypeCodeTitle in src/lib/mdx.js). The tokens are
+ * fence, as in ```c title="partition.c" (see rehypeCodeTitle in src/lib/mdx.js); lines to
+ * highlight come from ```c highlight="2,4-6" (see rehypeCodeHighlight). The tokens are
  * highlighted at build time by rehype-highlight (see pages/blog/[id].jsx), so no highlighter
  * ships to the browser; the colours are the --syn-* tokens, applied in prose.css.
  */
@@ -94,11 +110,12 @@ export default function CodeBlock({ children }) {
   const timer = useRef(null);
   const regionId = useId();
 
-  const { codeString, language, lines, title } = useMemo(() => {
+  const { codeString, language, lines, title, highlight } = useMemo(() => {
     const code = Children.toArray(children).find(isValidElement);
     const className = code?.props?.className || "";
     const match = className.match(/language-([\w-]+)/);
     const title = code?.props?.["data-title"] || "";
+    const highlight = code?.props?.["data-highlight"] || "";
 
     const split = splitLines(code?.props?.children ?? "");
     // The source ends with a newline, which is not a line of its own.
@@ -109,8 +126,11 @@ export default function CodeBlock({ children }) {
       language: match ? match[1] : "plaintext",
       lines: split,
       title,
+      highlight,
     };
   }, [children]);
+
+  const highlighted = useMemo(() => parseHighlight(highlight), [highlight]);
 
   const collapsible = lines.length > COLLAPSE_ABOVE;
   const [collapsed, setCollapsed] = useState(collapsible);
@@ -158,7 +178,10 @@ export default function CodeBlock({ children }) {
         <pre>
           <code className={`hljs language-${language}`}>
             {lines.map((line, index) => (
-              <span key={index} className="code-line">
+              <span
+                key={index}
+                className={`code-line${highlighted.has(index + 1) ? " is-highlighted" : ""}`}
+              >
                 {line.map((part, i) => (isValidElement(part) ? cloneElement(part, { key: i }) : part))}
               </span>
             ))}
