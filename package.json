@@ -18,8 +18,6 @@
     "@giscus/react": "^3.1.0",
     "@headlessui/react": "^2.2.10",
     "@phosphor-icons/react": "2.1.10",
-    "@vercel/analytics": "^1.6.1",
-    "@vercel/speed-insights": "^1.3.1",
     "gray-matter": "^4.0.3",
     "next": "^16.5.0",
     "next-mdx-remote": "^6.0.0",
