@@ -96,11 +96,18 @@
   --header-height: 3.5rem;
 }
 
-/* The site renders at 80%, the same as a browser zoomed to 80%. `zoom` scales
-   layout, type, spacing and images; the few viewport-unit rules divide by this
+/* From laptop widths up the site renders at 80%, the same as a browser zoomed to 80%.
+   Phones and small screens keep 100% so body text stays a comfortable size. `zoom`
+   scales layout, type, spacing and images; the few viewport-unit rules divide by this
    because `vh`/`vw` resolve before the zoom is applied. */
 :root {
-  --site-zoom: 0.8;
+  --site-zoom: 1;
+}
+
+@media (min-width: 80rem) {
+  :root {
+    --site-zoom: 0.8;
+  }
 }
 
 html {
