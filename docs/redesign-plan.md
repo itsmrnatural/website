@@ -177,11 +177,11 @@ Starter values (contrast computed; tune by eye; accent hue is a placeholder — 
 
 ### 2. Type
 
-- Display: Karla at 600–700, tight tracking, set large. Two families total (Karla + JetBrains
-  Mono). Preview Bricolage Grotesque / Familjen Grotesk / Schibsted Grotesk on the H1 before
-  adding a third family.
+- Display: Karla at 600–700, tight tracking, set large. Two families total (Karla + Lilex).
+  Preview Bricolage Grotesque / Familjen Grotesk / Schibsted Grotesk on the H1 before adding a
+  third family.
 - Body: Karla 17px, 1.65 line height, max 65ch.
-- Mono: JetBrains Mono 13px for metadata (dates, reading time, language, fingerprint, labels).
+- Mono: Lilex 13px for metadata (dates, reading time, language, fingerprint, labels).
 - Drop Inter and Lora, delete global `* { font-family }`, set families on body via `@theme`.
   Load with `next/font` (self-hosted, no layout shift), not a Google CSS link.
 - Five size steps (meta, body, lead, h2, fluid h1), no more arbitrary `text-[…]`. Emphasize

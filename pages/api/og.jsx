@@ -10,8 +10,8 @@ import { formatPostDate, getPostBySlug } from "@lib/mdx";
  *
  *  - Colours are read from the light tokens in src/styles/globals.css at request time, so
  *    there is no second copy of any hex value here to drift from the design tokens.
- *  - Fonts are static TTF instances of the self-hosted Karla and JetBrains Mono (Satori reads
- *    TTF/OTF/WOFF, not woff2), in src/content/og/ next to their OFL licences.
+ *  - Fonts are static instances of Karla and Lilex (Satori reads TTF/OTF/WOFF, not woff2),
+ *    in src/content/og/ next to their OFL licences.
  *  - It takes only `?slug=`, and everything shown comes from that post's frontmatter. The
  *    route cannot be used to put arbitrary text on an image from this domain.
  */
@@ -55,7 +55,7 @@ function loadAssets() {
       fonts: [
         { name: "Karla", data: font("Karla-Bold.ttf"), weight: 700, style: "normal" },
         { name: "Karla", data: font("Karla-Medium.ttf"), weight: 500, style: "normal" },
-        { name: "JetBrains Mono", data: font("JetBrainsMono-Regular.ttf"), weight: 400, style: "normal" },
+        { name: "Lilex", data: font("Lilex-Regular.woff"), weight: 400, style: "normal" },
       ],
     };
   }
@@ -92,7 +92,7 @@ export function OgCard({ title, tag, date, colors }) {
       <div
         style={{
           display: "flex",
-          fontFamily: "JetBrains Mono",
+          fontFamily: "Lilex",
           fontSize: 28,
           letterSpacing: 2,
           textTransform: "uppercase",
@@ -116,7 +116,7 @@ export function OgCard({ title, tag, date, colors }) {
         }}
       >
         <div style={{ display: "flex", fontSize: 34, fontWeight: 500 }}>{site.name}</div>
-        <div style={{ display: "flex", fontFamily: "JetBrains Mono", fontSize: 26, color: colors.muted }}>{host}</div>
+        <div style={{ display: "flex", fontFamily: "Lilex", fontSize: 26, color: colors.muted }}>{host}</div>
       </div>
     </div>
   );

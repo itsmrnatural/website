@@ -25,9 +25,9 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
 
-  /* Two families: Karla for text, JetBrains Mono for meta. */
+  /* Two families: Karla for text, Lilex for meta. */
   --font-sans: var(--font-karla), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-lilex), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Six type steps: micro, meta, body, lead, h2, display. No arbitrary text-[..]. */
   --text-micro: 0.75rem;
