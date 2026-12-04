@@ -237,6 +237,9 @@ export async function getStaticProps({ params }) {
     },
     parseFrontmatter: false,
     scope: {},
+    // Posts are repo content, not user input, so let them pass JSX expressions such as
+    // <PostImage width={1600} />. Imports stay blocked, and dangerous calls are still removed.
+    blockJS: false,
   });
 
   return {

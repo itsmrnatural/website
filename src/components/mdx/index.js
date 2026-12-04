@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import Image from "next/image";
 import { CaretDown, FileArrowDown } from "@phosphor-icons/react";
 import CodeBlock from "../CodeBlock";
 import Button from "../ui/Button";
@@ -13,6 +14,42 @@ function Table(props) {
     <div className="table-wrap" tabIndex={0}>
       <table {...props} />
     </div>
+  );
+}
+
+/**
+ * Responsive image for MDX posts. Pass a path under public/ plus the image's intrinsic
+ * dimensions, so next/image can reserve space and build a srcset:
+ *
+ *   <PostImage src="/blog/my-post/shot.png" width={1600} height={900}
+ *              alt="What the screenshot shows" caption="Optional caption" />
+ *
+ * Remote hosts must be added to images.remotePatterns in next.config.mjs.
+ */
+export function PostImage({
+  src,
+  alt = "",
+  width,
+  height,
+  caption,
+  priority = false,
+  className = "",
+}) {
+  return (
+    <figure className={className}>
+      <Image
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        priority={priority}
+        sizes="(min-width: 768px) 45rem, 100vw"
+        className="h-auto w-full"
+      />
+      {caption && (
+        <figcaption className="mt-2 font-mono text-meta text-ink-muted">{caption}</figcaption>
+      )}
+    </figure>
   );
 }
 
@@ -92,6 +129,7 @@ export const mdxComponents = {
   h1: (props) => <h2 {...props} />,
   pre: CodeBlock,
   table: Table,
+  PostImage,
   Note,
   FileDownload,
 };
