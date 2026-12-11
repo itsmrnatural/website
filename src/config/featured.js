@@ -15,11 +15,11 @@ export const featured = [
   {
     name: "website",
     blurb: "TODO(owner): what it is, why it exists, one thing I learned.",
-    stack: ["Next.js", "React", "Tailwind CSS"],
+    stack: ["React"],
   },
   {
     name: "c-problems",
-    blurb: "TODO(owner): what it is, why it exists, one thing I learned.",
+    blurb: "It's a rough collection of programs I wrote while learning C for the first time, learned a quite bit while making this, now C is the language I feel comfortable in.",
     stack: ["C"],
   },
 ];

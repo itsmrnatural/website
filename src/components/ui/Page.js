@@ -1,8 +1,8 @@
 const widths = {
   wide: "max-w-wide",
   measure: "max-w-measure",
-  // Blog post: a 45rem reading column with a sidenote margin on the left and a table of
-  // contents on the right (xl and up). Wider than `wide`, so it has its own step.
+  // Blog post: a 48rem reading column that leans left, with a sidenote margin on the left and
+  // a table of contents on the right (xl and up). Wider than `wide`, so it has its own step.
   post: "max-w-post",
 };
 

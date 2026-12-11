@@ -3,6 +3,7 @@ import Seo from "@components/Seo";
 import VerifyMe from "@components/shell/VerifyMe";
 import {
   Button,
+  Figure,
   Icon,
   LastFm,
   Ledger,
@@ -12,6 +13,7 @@ import {
   Reveal,
   Section,
 } from "@components/ui";
+import { aboutFigure } from "@config/figures";
 import { site } from "@config/site";
 
 const socialIcons = {
@@ -62,8 +64,9 @@ const education = [
 ];
 
 /**
- * About Me: content first. No photo and no résumé button until the owner supplies a real
- * photo and a working file (decision 2); the layout does not leave a gap for either.
+ * About Me: content first. The text block has one picture beside it, on the right, level with
+ * the first line's capitals (src/config/figures.js). No résumé button until the owner supplies
+ * a working file (decision 2).
  */
 export default function AboutMe() {
   return (
@@ -74,13 +77,22 @@ export default function AboutMe() {
         <Page>
           <PageHeader title="About Me" />
 
-          <div className="space-y-5">
-            <p className="max-w-measure text-h2 font-semibold tracking-tight text-ink">{intro}</p>
-            {paragraphs.map((paragraph) => (
-              <p key={paragraph} className="max-w-measure text-body text-ink-muted">
-                {paragraph}
-              </p>
-            ))}
+          {/* Text left, one picture right, tops level. Below sm the picture sits under the text. */}
+          <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_14rem] sm:gap-x-10">
+            <div className="min-w-0 space-y-5">
+              <p className="max-w-measure text-h2 font-semibold tracking-tight text-ink text-trim-top">{intro}</p>
+              {paragraphs.map((paragraph) => (
+                <p key={paragraph} className="max-w-measure text-body text-ink-muted">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+            <Figure
+              {...aboutFigure}
+              sizes="(min-width: 640px) 224px, 256px"
+              imageClassName="aspect-[4/5]"
+              className="max-w-64 sm:max-w-none sm:self-start"
+            />
           </div>
 
           <Section title="Experience">

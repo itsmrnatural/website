@@ -110,8 +110,9 @@ function Comments() {
 
 /**
  * Individual blog post page.
- * At xl and up: the back link and sidenotes in the left margin, a 45rem (720px) column, the
- * table of contents on the right. Below xl: one column, the back link above the header, the
+ * At xl and up: the back link and sidenotes in the left margin, a 48rem (768px) column that
+ * leans left so the text runs wider, the table of contents on the right. Below xl: one column,
+ * the back link above the header, the
  * table of contents folded into a disclosure, sidenotes inline.
  * @param {Object} props
  * @param {Object} props.post - Post metadata (no body)
@@ -135,10 +136,10 @@ export default function BlogPost({ post, mdxSource, headings }) {
 
       <Reveal>
         <Page width="post">
-          <div className="mx-auto w-full max-w-[45rem] xl:grid xl:max-w-none xl:grid-cols-[minmax(0,1fr)_minmax(0,45rem)_minmax(0,1fr)] xl:gap-x-10">
+          <div className="mx-auto w-full max-w-[48rem] xl:grid xl:max-w-none xl:grid-cols-[minmax(0,1fr)_minmax(0,48rem)_minmax(0,2fr)] xl:gap-x-10">
             {/* xl and up: the back link sits in the empty left margin, level with the header. */}
             <div className="hidden xl:col-start-1 xl:row-start-1 xl:block xl:self-start">
-              <Button href="/blog" variant="ghost" size="sm" className="-ml-3">
+              <Button href="/blog" variant="ghost" size="sm" className="-ml-3 whitespace-nowrap">
                 <Icon as={ArrowLeft} size={14} />
                 Back to Blog
               </Button>
@@ -159,7 +160,7 @@ export default function BlogPost({ post, mdxSource, headings }) {
                     src={post.image}
                     alt=""
                     fill
-                    sizes="(min-width: 1280px) 45rem, 100vw"
+                    sizes="(min-width: 1280px) 48rem, 100vw"
                     className="object-cover"
                   />
                 </figure>

@@ -1,15 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react";
 import NowLine from "@components/NowLine";
 import Seo from "@components/Seo";
-import { Icon, Ledger, LedgerRow, Page, PageHeader, Reveal, Section } from "@components/ui";
+import { Icon, Ledger, LedgerRow, Meta, Page, Reveal, Section } from "@components/ui";
 import { featured, repoUrl } from "@config/featured";
 import { formatPostDate, getAllPosts } from "@lib/mdx";
-
-// Self-hosted still from the owner's old imgur avatar, so the page no longer waits on a
-// 1.1MB third-party GIF. Swap public/avatar.webp when the owner has a better picture.
-const portrait = "/avatar.webp";
 
 const intro =
   "I had this interest in programming since I was 14 and now after 5 years, I still love to do this. Along the way I have picked up interests in things I might have not even thought of when I was younger. Like serious love for the indie music community, great appreciation for anime's and manga's way of storytelling, and a severe addiction to coffee.";
@@ -63,24 +58,19 @@ export default function Home({ latestPost }) {
 
       <Reveal>
         <Page>
-          <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-start sm:justify-between">
-            <PageHeader
-              className="min-w-0"
-              eyebrow="Student · Programmer · Coffee addict"
-              title="Hey, I'm Dhananjay"
-              description={intro}
-            />
-            <Image
-              alt="Dhananjay's profile picture"
-              src={portrait}
-              width={192}
-              height={192}
-              sizes="96px"
-              className="h-20 w-20 shrink-0 rounded-full border border-rule bg-surface object-cover sm:h-24 sm:w-24"
-            />
+          {/* Eyebrow, heading and intro as one block, with the Now line under it. */}
+          <div className="flex min-w-0 flex-col gap-4">
+            <header className="space-y-4">
+              <Meta className="text-trim-top uppercase tracking-wider">
+                Student · Programmer · Coffee addict
+              </Meta>
+              <h1 className="text-display font-bold tracking-tight text-ink">
+                Hey, I&apos;m Dhananjay
+              </h1>
+            </header>
+            <p className="max-w-measure text-lead text-ink-muted">{intro}</p>
+            <NowLine />
           </div>
-
-          <NowLine />
 
           <Section title="Featured projects" action={<SectionLink href="/projects">All projects</SectionLink>}>
             <Ledger>

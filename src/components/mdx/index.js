@@ -43,7 +43,7 @@ export function PostImage({
         width={width}
         height={height}
         priority={priority}
-        sizes="(min-width: 768px) 45rem, 100vw"
+        sizes="(min-width: 768px) 48rem, 100vw"
         className="h-auto w-full"
       />
       {caption && (

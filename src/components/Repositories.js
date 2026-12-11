@@ -28,8 +28,9 @@ const sortOptions = [
 const DAY = 86_400_000;
 
 /**
- * "3d ago", measured from when the page was generated, not from the visitor's
- * clock. The server HTML and the hydrated page therefore always agree.
+ * "3d ago", measured from `now`. The first render passes the build time, so the server HTML
+ * and the hydrated page agree; pages/projects.jsx then swaps in the visitor's clock, so the
+ * label does not keep claiming an old age on a cached page.
  */
 export function updatedLabel(pushedAt, now) {
   const then = Date.parse(pushedAt);
@@ -45,6 +46,21 @@ export function updatedLabel(pushedAt, now) {
 
   const years = Math.floor(days / 365);
   return `${years}y ago`;
+}
+
+/** "just now", "12m ago", "5h ago", then updatedLabel's days. For stating how old the data is. */
+export function ageLabel(value, now) {
+  const then = Date.parse(value);
+  if (!value || Number.isNaN(then) || Number.isNaN(now)) return null;
+
+  const minutes = Math.floor(Math.max(0, now - then) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes}m ago`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+
+  return updatedLabel(value, now);
 }
 
 const plural = (count, one, many) => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
@@ -91,7 +107,7 @@ export function selectRepos(repos, { language, query, sort }) {
  *
  * @param {Object} props
  * @param {Array} props.projects - featured entries, each with `repo` (the GitHub data or null)
- * @param {number} props.now - generation time in ms, for "updated … ago"
+ * @param {number} props.now - the clock the relative labels are measured against
  */
 export function FeaturedProjects({ projects, now }) {
   return (
@@ -153,7 +169,7 @@ export function FeaturedProjects({ projects, now }) {
  *
  * @param {Object} props
  * @param {Array} props.repos - trimmed repositories (see pages/api/repos.js)
- * @param {number} props.now - generation time in ms
+ * @param {number} props.now - the clock the relative labels are measured against
  * @param {"ready"|"loading"|"error"} props.status
  * @param {Function} props.onRetry
  */

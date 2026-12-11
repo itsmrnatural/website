@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Seo from "@components/Seo";
-import Repositories, { FeaturedProjects } from "@components/Repositories";
+import Repositories, { FeaturedProjects, ageLabel } from "@components/Repositories";
 import { Page, PageHeader, Reveal, Section } from "@components/ui";
 import { featured, repoUrl } from "@config/featured";
 import { getRepositories } from "./api/repos";
 
 const REVALIDATE_SECONDS = 3600;
+const CLOCK_TICK_MS = 60_000;
 
 /**
  * Static page, regenerated at most once an hour. If GitHub fails:
@@ -39,11 +40,30 @@ export default function Projects({ repos: initialRepos, generatedAt: initialGene
 
   const repos = retried ? retried.repos : initialRepos;
   const generatedAt = retried ? retried.generatedAt : initialGeneratedAt;
-  const now = Date.parse(generatedAt);
+
+  // The build time on the first render (so server and client agree), then the visitor's clock
+  // once mounted, so the relative labels do not go stale while the page sits open.
+  const [now, setNow] = useState(() => Date.parse(generatedAt));
+
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    tick();
+    const id = setInterval(tick, CLOCK_TICK_MS);
+    // Background tabs throttle timers; catch up as soon as the tab is visible again.
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, []);
 
   let status = "ready";
   if (retrying) status = "loading";
   else if (!retried && (failed || retryFailed)) status = "error";
+
+  // Only meaningful when there is data; an error state leaves the line out.
+  const fetched = ageLabel(generatedAt, now);
+  const showFetched = Boolean(fetched) && (!failed || retried);
 
   const retry = async () => {
     setRetrying(true);
@@ -78,6 +98,7 @@ export default function Projects({ repos: initialRepos, generatedAt: initialGene
           <PageHeader
             title="My Projects"
             description="Explore my open source repositories and personal projects"
+            meta={showFetched ? `Repositories fetched ${fetched}` : undefined}
           />
 
           <Section title="Featured">

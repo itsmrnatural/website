@@ -1,6 +1,7 @@
 export { default as Button } from "./Button";
 export { default as Chip } from "./Chip";
 export { Field, Menu, Select } from "./Form";
+export { Figure } from "./Figure";
 export { default as Icon, LastFm } from "./Icon";
 export { Ledger, LedgerRow } from "./Ledger";
 export { default as Meta } from "./Meta";

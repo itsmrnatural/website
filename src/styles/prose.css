@@ -5,7 +5,8 @@
  *
  * Plain CSS on purpose: no @apply (this file is not a Tailwind entry point) and no typography
  * plugin. Sizes mirror the five type steps: h2 = text-h2 (1.75rem), h3 = text-lead (1.25rem),
- * body = 1.0625rem, meta = text-meta (0.8125rem). Radii mirror radius-chip (4px) and
+ * body = 1.0625rem, meta = text-meta (0.875rem); the floor at the end lifts small text to
+ * 1.09375rem at the desktop zoom. Radii mirror radius-chip (4px) and
  * radius-control (8px).
  */
 
@@ -14,7 +15,7 @@
   max-height: calc(100vh / var(--site-zoom) - 7rem);
 }
 
-/* ---------- Body: a 45rem column at 17px / 1.7 ---------- */
+/* ---------- Body: a 48rem column at 17px / 1.7 ---------- */
 
 .post-body {
   font-size: 1.0625rem;
@@ -131,7 +132,7 @@
   border-radius: 4px;
   padding: 0.0625rem 0.375rem;
   font-family: var(--font-lilex), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 /* Inline code */
@@ -175,7 +176,7 @@
   min-width: 100%;
   border-collapse: collapse;
   font-family: var(--font-lilex), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
@@ -237,7 +238,7 @@
   border-top: 1px solid var(--rule);
   padding-top: 1.5rem;
   color: var(--ink-muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 
@@ -317,9 +318,9 @@
   .post-note {
     float: left;
     clear: left;
-    width: 11rem; /* the left column is 1fr of a 72rem page; 11rem fits with room to spare */
+    width: 11rem; /* sits in the page margin left of the 48rem text column */
     margin: 0.25rem 0 1rem calc(-11rem - 2.5rem); /* 2.5rem = the grid's column gap */
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     line-height: 1.55;
   }
 }
@@ -343,7 +344,7 @@
   padding: 0.5rem 0;
   counter-reset: line;
   font-family: var(--font-lilex), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.45;
   color: var(--ink);
   tab-size: 4;
@@ -459,4 +460,45 @@
 
 .hljs-link {
   text-decoration: underline;
+}
+
+/* ---------- TIL entries: short notes, not essays (pages/til) ---------- */
+
+/*
+ * Always used together with .post-body, which supplies the links, lists, quotes, code,
+ * tables and footnotes. Only the type size and the gap between blocks are tighter, so a
+ * three-line note does not read like an essay.
+ */
+.til-body {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.til-body > * + * {
+  margin-top: 1rem;
+}
+
+/*
+ * The site renders at 80% from laptop widths up, so 17.5px is the smallest size that still
+ * draws at 14px or more. Everything below that floor is raised to it.
+ */
+@media (min-width: 80rem) {
+  .post-body,
+  .til-body,
+  .post-body :is(h4, h5),
+  .post-body :not(pre) > code,
+  .post-body kbd,
+  .table-wrap table,
+  .post-body .footnotes,
+  .post-note,
+  .code-block code,
+  .post-body a[data-footnote-ref],
+  .post-body .footnotes a[data-footnote-backref]::before,
+  .post-body .footnotes li::marker {
+    font-size: 1.09375rem;
+  }
+
+  .til-body > * + * {
+    margin-top: 1.25rem;
+  }
 }

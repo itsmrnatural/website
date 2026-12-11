@@ -4,6 +4,7 @@ export default function PageHeader({
   eyebrow,
   title,
   description,
+  meta,
   actions,
   className = "",
 }) {
@@ -14,6 +15,7 @@ export default function PageHeader({
       {description && (
         <p className="text-lead text-ink-muted max-w-measure">{description}</p>
       )}
+      {meta && <Meta>{meta}</Meta>}
       {actions && <div className="pt-1 flex flex-wrap items-center gap-3">{actions}</div>}
     </header>
   );

@@ -135,7 +135,7 @@ toast and the footer.
 ### Signature move 1: ledger lists
 
 Projects, blog archive, About experience/education become ledger rows with dot leaders:
-name, dotted rule, mono metadata. Example: `c-problems ········· C · updated 3 days ago`.
+name, dotted rule, mono metadata. Example: `c-problems ········· C · 3d ago`.
 No card chrome. Scans fast, works for 1 or 30 items, typographic personality rather than
 decoration. Headings stay plain: Featured, All Projects, Archive.
 
@@ -191,8 +191,8 @@ Starter values (contrast computed; tune by eye; accent hue is a placeholder — 
 
 - Radius: 4px chips/kbd/inline code; 8px controls and few panels; full only avatar/status dots.
   Delete `rounded-xl`.
-- Space: 4/8 scale. Three widths (wide 64rem for lists, reading measure 65ch, post shell 72rem
-  with a 45rem column and its margins) and one vertical rhythm; pages stop choosing their own
+- Space: 4/8 scale. Three widths (wide 64rem for lists, reading measure 65ch, post shell 83rem
+  with a 48rem column and its margins) and one vertical rhythm; pages stop choosing their own
   padding.
 - Motion tokens: 120/200/320ms, one easing curve. One entry reveal per page (opacity + 8px,
   240ms, no 1s delays). Global `prefers-reduced-motion`. Delete both scroll-parallax handlers.
@@ -272,7 +272,7 @@ glyph in the row.
 
 ### Blog post
 
-- xl+: left margin for sidenotes, 45rem (720px) center column at 17–18px / 1.7, right sticky TOC. Below
+- xl+: left margin for sidenotes, 48rem (768px) center column at 17–18px / 1.7, right sticky TOC. Below
   xl, sidenotes inline and collapsible, TOC in a `<details>` at top. Add an MDX `<Note>`
   component for asides; GFM footnotes keep working.
 - Code: custom highlight.js theme from tokens (ink, muted, accent + two quiet greys). Keep copy

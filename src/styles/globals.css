@@ -32,7 +32,7 @@
   /* Six type steps: micro, meta, body, lead, h2, display. No arbitrary text-[..]. */
   --text-micro: 0.75rem;
   --text-micro--line-height: 1.5;
-  --text-meta: 0.8125rem;
+  --text-meta: 0.875rem;
   --text-meta--line-height: 1.5;
   --text-body: 1.0625rem;
   --text-body--line-height: 1.65;
@@ -40,7 +40,7 @@
   --text-lead--line-height: 1.55;
   --text-h2: 1.75rem;
   --text-h2--line-height: 1.2;
-  --text-display: clamp(2.5rem, calc(6vw / var(--site-zoom)), 4.25rem);
+  --text-display: clamp(2.5rem, calc(5.6vw / var(--site-zoom)), 3.75rem);
   --text-display--line-height: 1.02;
 
   /* Two radii. Pills and avatars use rounded-full. */
@@ -52,7 +52,7 @@
   --container-wide: 64rem;
   --container-summary: 90ch;
   --container-measure: 65ch;
-  --container-post: 72rem;
+  --container-post: 83rem;
 
   --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -110,10 +110,28 @@
   }
 }
 
+/* At that 80% zoom, 17.5px is the smallest size that still draws at 14px or more. Every
+   text step starts there; weight and colour carry the hierarchy. */
+@media (min-width: 80rem) {
+  body,
+  .text-micro,
+  .text-meta,
+  .text-body {
+    font-size: 1.09375rem;
+  }
+}
+
 html {
   /* Keeps a focused element or an in-page anchor clear of the sticky header. */
   scroll-padding-top: calc(var(--header-height) + 1rem);
   zoom: var(--site-zoom);
+}
+
+/* Trim the empty space above the first line's capitals, so the edge of a text block is the
+   edge of the letters. Used to line a picture up with text. Browsers without `text-box`
+   (Firefox, for now) ignore it and keep the normal line box. */
+@utility text-trim-top {
+  text-box: trim-start cap alphabetic;
 }
 
 @utility duration-fast {
