@@ -6,11 +6,9 @@ import { Icon, Ledger, LedgerRow, Meta, Page, Reveal, Section } from "@component
 import { featured, repoUrl } from "@config/featured";
 import { formatPostDate, getAllPosts } from "@lib/mdx";
 
-const intro =
-  "I had this interest in programming since I was 14 and now after 5 years, I still love to do this. Along the way I have picked up interests in things I might have not even thought of when I was younger. Like serious love for the indie music community, great appreciation for anime's and manga's way of storytelling, and a severe addiction to coffee.";
+const intro = "I have been programming since I was 14 and after seven years, I still love to do this. I grew up trying to make mods and discord bots, in a time where you had to ask for help on forums and discord servers. Now I mostly build or tinker with things I like or discover. It's spontaneous; I can't make up my mind to work on something unless it just happens. I strongly root for user privacy and independent thinking free from bubbles.";
 
-const quote =
-  "Having spent the whole last year at home, I have come to realize that I may not be the introvert I thought I was. Though I might not speak much when I am with friends, I do genuinely enjoy their company and the humour they bring to my life.";
+const quote = "Having spent a whole year at home, I came to realize that I may not be the super introvert I thought I was. Though I might not speak much when I am with friends, I do genuinely enjoy their company and the humour they bring to my life.";
 
 /**
  * The ledger action ("All posts →"). Section's own actionLabel link is 20px tall, under
@@ -78,7 +76,7 @@ export default function Home({ latestPost }) {
                 <LedgerRow
                   key={project.name}
                   title={project.name}
-                  href={repoUrl(project.name)}
+                  href={repoUrl(project.name, project.owner)}
                   external
                   meta={project.stack.join(" · ")}
                   description={project.blurb}

@@ -80,14 +80,14 @@ export default function Projects({ repos: initialRepos, generatedAt: initialGene
     }
   };
 
-  const byName = new Map(repos.map((repo) => [repo.name, repo]));
-  const featuredProjects = featured.map((project) => ({
-    ...project,
-    url: repoUrl(project.name),
-    repo: byName.get(project.name) ?? null,
-  }));
-  const featuredNames = new Set(featured.map((project) => project.name));
-  const others = repos.filter((repo) => !featuredNames.has(repo.name));
+  const byUrl = new Map(repos.map((repo) => [repo.url.toLowerCase(), repo]));
+  const featuredProjects = featured.map((project) => {
+    const url = repoUrl(project.name, project.owner);
+    return { ...project, url, repo: byUrl.get(url.toLowerCase()) ?? null };
+  });
+  // Match by URL, not name: a featured repo can share its name with an unrelated one.
+  const featuredUrls = new Set(featuredProjects.map((project) => project.url.toLowerCase()));
+  const others = repos.filter((repo) => !featuredUrls.has(repo.url.toLowerCase()));
 
   return (
     <>

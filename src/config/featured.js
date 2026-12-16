@@ -3,28 +3,28 @@ import { site } from "./site";
 /**
  * Featured projects, in display order. Home and /projects both read this list.
  *
- * The blurbs are the owner's to write: what it is, why it exists, one thing learned.
- * Until then they are visible TODO(owner) placeholders. Nothing here is guessed:
- * `stack` is read from this repo's package.json (website) and from the plan's own
- * example (c-problems); confirm both when writing the blurbs.
+ * The blurbs are the owner's: what it is, why it exists, one thing learned. `stack` is
+ * the owner's to confirm.
  *
- * Optional per entry: `status`, a short word such as "Active" or "Archived". It is
- * left unset because only the owner knows it; the row shows it when present.
+ * Optional per entry:
+ *  - `owner`: the GitHub account that owns a collaborated repo. Defaults to the site
+ *    owner, so only repos owned by someone else need it.
+ *  - `status`: a short word such as "Active" or "Archived". It is left unset because
+ *    only the owner knows it; the row shows it when present.
  */
 export const featured = [
   {
-    name: "website",
-    blurb: "TODO(owner): what it is, why it exists, one thing I learned.",
-    stack: ["React"],
+    name: "vm-simulator",
+    owner: "Axyz7",
+    blurb: "Course project: a 16-bit virtual machine in C and a two-pass assembler in C++, built from scratch as a complete write-assemble-run toolchain.",
+    stack: ["C", "C++"],
   },
   {
-    name: "c-problems",
-    blurb: "It's a rough collection of programs I wrote while learning C for the first time, learned a quite bit while making this, now C is the language I feel comfortable in.",
-    stack: ["C"],
+    name: "health-centre-rfid",
+    blurb: "Course project: aims to replace the handwritten health centre register at our institute: students tap an RFID ID card, staff log the issue and remedy. With admin reports, audit log, FHIR exports for individuals and all visits.",
+    stack: ["PostgreSQL", "Mongo"],
   },
 ];
 
-export const featuredNames = featured.map((project) => project.name);
-
-/** GitHub URL for a repo of the site owner. */
-export const repoUrl = (name) => `https://github.com/${site.githubUsername}/${name}`;
+/** GitHub URL for a repo, defaulting to the site owner's account. */
+export const repoUrl = (name, owner = site.githubUsername) => `https://github.com/${owner}/${name}`;
