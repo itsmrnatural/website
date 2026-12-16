@@ -37,7 +37,6 @@ export function toIndexEntry(post) {
     date: post.date,
     dateLabel: formatPostDate(post.date),
     author: post.author,
-    emoji: post.emoji,
     preview: post.preview,
     tags: post.tags,
     readingTime: post.readingTime,
@@ -113,6 +112,157 @@ export function rehypeCodeHighlight() {
   return (tree) => visit(tree);
 }
 
+const FUNCTION_CALL = /\b([A-Za-z_]\w*)(?=\s*\()/g;
+const NOT_CALLS = new Set([
+  "if",
+  "else",
+  "for",
+  "while",
+  "do",
+  "switch",
+  "case",
+  "default",
+  "break",
+  "continue",
+  "return",
+  "goto",
+  "sizeof",
+  "typeof",
+  "alignof",
+  "_Alignof",
+  "_Generic",
+  "catch",
+  "throw",
+  "new",
+  "delete",
+  "function",
+  "def",
+  "with",
+]);
+
+/**
+ * Rehype plugin: gives plain function calls (a name followed by "(") the same
+ * `hljs-title function_` token highlight.js uses for declarations, so calls and definitions
+ * share the function colour. Run it after rehype-highlight. Only plain text directly inside a
+ * highlighted code block is touched; comments, strings, and already-tagged tokens are left be.
+ * @returns {Function} Rehype transformer
+ */
+export function rehypeFunctionCalls() {
+  const splitText = (node) => {
+    const parts = [];
+    let last = 0;
+
+    for (const match of node.value.matchAll(FUNCTION_CALL)) {
+      const name = match[1];
+      if (NOT_CALLS.has(name)) continue;
+      const start = match.index;
+      if (start > last) parts.push({ type: "text", value: node.value.slice(last, start) });
+      parts.push({
+        type: "element",
+        tagName: "span",
+        properties: { className: ["hljs-title", "function_"] },
+        children: [{ type: "text", value: name }],
+      });
+      last = start + name.length;
+    }
+
+    if (last === 0) return node;
+    if (last < node.value.length) parts.push({ type: "text", value: node.value.slice(last) });
+    return parts;
+  };
+
+  const visit = (node) => {
+    if (node.type === "element" && node.tagName === "code") {
+      const classes = node.properties?.className || [];
+      if (!classes.includes("hljs")) return;
+      if (classes.includes("language-plaintext") || classes.includes("language-text")) return;
+      node.children = node.children.flatMap((child) =>
+        child.type === "text" ? splitText(child) : child
+      );
+      return;
+    }
+
+    (node.children || []).forEach(visit);
+  };
+
+  return (tree) => visit(tree);
+}
+
+/**
+ * Rehype plugin: opens the links in a post's Citations section in a new tab. The backref
+ * arrows stay in the same tab so they can return the reader to the marker. Run it after
+ * rehypeCitationLabel; the footnote section is the one with `data-footnotes`.
+ * @returns {Function} Rehype transformer
+ */
+export function rehypeCitationTargets() {
+  const visit = (node) => {
+    if (
+      node.type === "element" &&
+      node.tagName === "section" &&
+      node.properties?.dataFootnotes !== undefined
+    ) {
+      const tagLinks = (child) => {
+        if (
+          child.type === "element" &&
+          child.tagName === "a" &&
+          child.properties?.dataFootnoteBackref === undefined
+        ) {
+          child.properties = {
+            ...child.properties,
+            target: "_blank",
+            rel: ["noopener", "noreferrer"],
+          };
+        }
+        (child.children || []).forEach(tagLinks);
+      };
+      (node.children || []).forEach(tagLinks);
+      return;
+    }
+
+    (node.children || []).forEach(visit);
+  };
+
+  return (tree) => visit(tree);
+}
+
+/**
+ * Rehype plugin: shortens the ids mdast-util-to-hast gives footnotes. It prefixes them with
+ * `user-content-` so generated ids cannot clash with page ids, but the posts are ours and the
+ * prefix only makes the URL longer: `#citation-1` and `#citation-ref-1`. Run it after
+ * rehypeCitationLabel, which still looks for the original `footnote-label` id.
+ * @returns {Function} Rehype transformer
+ */
+export function rehypeCitationIds() {
+  const prefixes = [
+    ["user-content-fnref-", "citation-ref-"],
+    ["user-content-fn-", "citation-"],
+    ["footnote-label", "citation-label"],
+  ];
+
+  const rename = (value) => {
+    const hash = value.startsWith("#") ? "#" : "";
+    const name = hash ? value.slice(1) : value;
+    const match = prefixes.find(([from]) => name.startsWith(from));
+    return match ? hash + match[1] + name.slice(match[0].length) : value;
+  };
+
+  const visit = (node) => {
+    if (node.type === "element" && node.properties) {
+      for (const key of ["id", "href", "aria-describedby", "ariaDescribedBy"]) {
+        const value = node.properties[key];
+        if (typeof value === "string") {
+          node.properties[key] = rename(value);
+        } else if (Array.isArray(value)) {
+          node.properties[key] = value.map((item) => (typeof item === "string" ? rename(item) : item));
+        }
+      }
+    }
+    (node.children || []).forEach(visit);
+  };
+
+  return (tree) => visit(tree);
+}
+
 /**
  * Rehype plugin: renames the GFM-generated "Footnotes" heading to "Citations". The heading
  * is visually hidden, but it names the section for screen readers and the table of contents.
@@ -131,6 +281,35 @@ export function rehypeCitationLabel() {
   };
 
   return (tree) => visit(tree);
+}
+
+/**
+ * Drops fenced code blocks from a post before counting reading time: code listings are
+ * skimmed or copied, not read like prose. Inline code stays, since it sits in sentences.
+ * @param {string} content - MDX body
+ * @returns {string}
+ */
+function proseForReadingTime(content) {
+  const lines = content.split("\n");
+  const prose = [];
+  let fence = null;
+
+  for (const line of lines) {
+    if (!fence) {
+      const opening = line.match(/^[ \t]*(`{3,}|~{3,})/);
+      if (opening) {
+        fence = opening[1];
+        continue;
+      }
+      prose.push(line);
+      continue;
+    }
+
+    const closing = line.match(/^[ \t]*(`{3,}|~{3,})[ \t]*$/);
+    if (closing && closing[1][0] === fence[0] && closing[1].length >= fence.length) fence = null;
+  }
+
+  return prose.join("\n");
 }
 
 /**
@@ -159,11 +338,10 @@ export function getAllPosts() {
         date: data.date || new Date().toISOString(),
         author: data.author || "Unknown",
         image: data.image || null,
-        emoji: data.emoji || null,
         preview: data.preview || data.description || "",
         tags: data.tags || [],
         content,
-        readingTime: readingTime(content).text,
+        readingTime: readingTime(proseForReadingTime(content)).text,
       };
     })
     .sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -202,12 +380,3 @@ export function getAllTags() {
     .sort((a, b) => b.count - a.count);
 }
 
-/**
- * Get posts by tag
- * @param {string} tag - The tag to filter by
- * @returns {Array} Array of blog posts with the specified tag
- */
-export function getPostsByTag(tag) {
-  const posts = getAllPosts();
-  return posts.filter((post) => post.tags && post.tags.includes(tag));
-}

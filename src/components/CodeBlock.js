@@ -41,6 +41,25 @@ const languageNames = {
   text: "Text",
 };
 
+const shellLanguages = new Set(["bash", "sh", "shell", "zsh", "console"]);
+
+/**
+ * Shell transcripts show a "$ " prompt (and "> " continuations). When a block contains
+ * prompts, "Copy" puts only the commands on the clipboard, with prompts and output stripped,
+ * so the result can be pasted straight into a terminal.
+ */
+function textForClipboard(code, language) {
+  if (!shellLanguages.has(language.toLowerCase())) return code;
+  const lines = code.split("\n");
+  if (!lines.some((line) => /^\$[ \t]/.test(line))) return code;
+
+  return lines
+    .map((line) => line.match(/^[$>][ \t]+(.*)$/))
+    .filter(Boolean)
+    .map((match) => match[1])
+    .join("\n");
+}
+
 /** The plain text of a rendered tree: what "Copy" puts on the clipboard. */
 const textOf = (node) => {
   if (typeof node === "string" || typeof node === "number") return String(node);
@@ -140,7 +159,7 @@ export default function CodeBlock({ children }) {
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(codeString);
+      await navigator.clipboard.writeText(textForClipboard(codeString, language));
       setStatus("copied");
     } catch {
       setStatus("failed");

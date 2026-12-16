@@ -50,7 +50,6 @@ function FeaturedPost({ post }) {
             href={`/blog/${post.slug}`}
             className="group inline-flex items-baseline gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            {post.emoji && <span aria-hidden="true">{post.emoji}</span>}
             <span className="underline-offset-4 group-hover:underline">{post.title}</span>
           </Link>
         </h2>
@@ -180,11 +179,11 @@ export default function Blog({ posts, tags }) {
                       <LedgerRow
                         key={post.slug}
                         leading={
-                          <span className="inline-flex items-baseline gap-2" aria-hidden="true">
-                            <span className="font-mono text-meta text-ink-muted tabular-nums">
-                              {String(index + 1).padStart(2, "0")}
-                            </span>
-                            {post.emoji && <span>{post.emoji}</span>}
+                          <span
+                            className="font-mono text-meta text-ink-muted tabular-nums"
+                            aria-hidden="true"
+                          >
+                            {String(index + 1).padStart(2, "0")}
                           </span>
                         }
                         title={post.title}

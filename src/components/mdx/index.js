@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import Image from "next/image";
-import { CaretDown, FileArrowDown } from "@phosphor-icons/react";
+import { ArrowUpRight, CaretDown, FileArrowDown } from "@phosphor-icons/react";
 import CodeBlock from "../CodeBlock";
 import Button from "../ui/Button";
 import Icon from "../ui/Icon";
@@ -47,7 +47,7 @@ export function PostImage({
         className="h-auto w-full"
       />
       {caption && (
-        <figcaption className="mt-2 font-mono text-meta text-ink-muted">{caption}</figcaption>
+        <figcaption className="mt-1 font-mono text-meta text-ink-muted">{caption}</figcaption>
       )}
     </figure>
   );
@@ -118,6 +118,18 @@ function FileDownload({ fileName, fileUrl, fileSize, description }) {
   );
 }
 
+function PostLink({ children, ...props }) {
+  if (props["data-footnote-backref"] !== undefined) {
+    return (
+      <a {...props}>
+        <Icon as={ArrowUpRight} size={12} />
+      </a>
+    );
+  }
+
+  return <a {...props}>{children}</a>;
+}
+
 /**
  * Components available to MDX posts. Links, lists, headings and the rest are plain elements,
  * styled by `.post-body` in prose.css.
@@ -127,6 +139,7 @@ function FileDownload({ fileName, fileUrl, fileSize, description }) {
 export const mdxComponents = {
   // The post header owns the page's h1, so a "# Title" inside a post is an h2.
   h1: (props) => <h2 {...props} />,
+  a: PostLink,
   pre: CodeBlock,
   table: Table,
   PostImage,

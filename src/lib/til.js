@@ -4,7 +4,7 @@ import matter from "gray-matter";
 import { serialize } from "next-mdx-remote/serialize";
 import rehypeHighlight from "rehype-highlight";
 import remarkGfm from "remark-gfm";
-import { formatPostDate, rehypeCodeHighlight, rehypeCodeTitle } from "@lib/mdx";
+import { formatPostDate, rehypeCodeHighlight, rehypeCodeTitle, rehypeFunctionCalls } from "@lib/mdx";
 
 const contentDirectory = path.join(process.cwd(), "src/content/til");
 
@@ -157,6 +157,7 @@ export async function getAllTilEntries() {
               rehypeCodeTitle, // ```c title="x.c" -> data-title, read by CodeBlock
               rehypeCodeHighlight, // ```c highlight="2,4-6" -> data-highlight
               rehypeHighlight,
+              rehypeFunctionCalls,
             ],
           },
           parseFrontmatter: false,

@@ -82,7 +82,7 @@ export function ThemeProvider({ children }) {
 }
 
 /**
- * Theme contract, relied on by Giscus and the shell:
+ * Theme contract, relied on by the shell:
  * `useTheme()` returns `{ theme }` where theme is "light" | "dark", plus `toggleTheme()` and
  * `setTheme(next)`. The provider owns persistence and the `.dark` class; consumers read `theme`
  * and never touch `document.documentElement` themselves.

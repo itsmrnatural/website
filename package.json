@@ -15,7 +15,6 @@
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,css,md}\""
   },
   "dependencies": {
-    "@giscus/react": "^3.1.0",
     "@headlessui/react": "^2.2.10",
     "@phosphor-icons/react": "2.1.10",
     "gray-matter": "^4.0.3",

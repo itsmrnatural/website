@@ -1,5 +1,3 @@
-import { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import { MDXRemote } from "next-mdx-remote";
 import { serialize } from "next-mdx-remote/serialize";
@@ -17,15 +15,14 @@ import {
   formatPostDate,
   getAllPosts,
   getPostBySlug,
+  rehypeCitationIds,
   rehypeCitationLabel,
+  rehypeCitationTargets,
   rehypeCodeHighlight,
   rehypeCodeTitle,
   rehypeCollectHeadings,
+  rehypeFunctionCalls,
 } from "@lib/mdx";
-import { useTheme } from "@lib/ThemeContext";
-
-// Loaded only once the comments are near the viewport, and never on the server.
-const Giscus = dynamic(() => import("@giscus/react"), { ssr: false });
 
 /**
  * The post header: one quiet row (date, reading time, every tag), the title, and the post's
@@ -53,65 +50,10 @@ function PostHeader({ post }) {
   );
 }
 
-/** Giscus comments, loaded when the reader gets close, in the site's theme. */
-function Comments() {
-  const { theme } = useTheme();
-  const [near, setNear] = useState(false);
-  const section = useRef(null);
-
-  useEffect(() => {
-    const element = section.current;
-    if (!element) return undefined;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setNear(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "600px 0px" }
-    );
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <section
-      ref={section}
-      aria-labelledby="comments-heading"
-      className="border-t border-rule pt-10"
-    >
-      <h2 id="comments-heading" className="text-h2 font-semibold tracking-tight text-ink">
-        Comments
-      </h2>
-      <div className="mt-6 min-h-40">
-        {near && (
-          <Giscus
-            repo="itsmrnatural/website"
-            repoId="R_kgDOThnGoA"
-            category="General"
-            categoryId="DIC_kwDOThnGoM4DB02i"
-            mapping="pathname"
-            strict="0"
-            reactionsEnabled="1"
-            emitMetadata="0"
-            inputPosition="top"
-            theme={theme === "dark" ? "transparent_dark" : "light"}
-            lang="en"
-            loading="lazy"
-          />
-        )}
-      </div>
-    </section>
-  );
-}
-
 /**
  * Individual blog post page.
- * At xl and up: the back link and sidenotes in the left margin, a 48rem (768px) column that
- * leans left so the text runs wider, the table of contents on the right. Below xl: one column,
+ * At xl and up: the back link and sidenotes in the left margin, a centred 48rem (768px)
+ * column, the table of contents on the right. Below xl: one column,
  * the back link above the header, the
  * table of contents folded into a disclosure, sidenotes inline.
  * @param {Object} props
@@ -136,9 +78,9 @@ export default function BlogPost({ post, mdxSource, headings }) {
 
       <Reveal>
         <Page width="post">
-          <div className="mx-auto w-full max-w-[48rem] xl:grid xl:max-w-none xl:grid-cols-[minmax(0,1fr)_minmax(0,48rem)_minmax(0,2fr)] xl:gap-x-10">
-            {/* xl and up: the back link sits in the empty left margin, level with the header. */}
-            <div className="hidden xl:col-start-1 xl:row-start-1 xl:block xl:self-start">
+          <div className="mx-auto w-full max-w-[48rem] xl:grid xl:max-w-none xl:grid-cols-[minmax(0,1fr)_minmax(0,48rem)_minmax(0,1fr)] xl:gap-x-10">
+            {/* xl and up: the back link sits at the inner edge of the left margin, level with the header. */}
+            <div className="hidden xl:col-start-1 xl:row-start-1 xl:block xl:justify-self-end xl:self-start">
               <Button href="/blog" variant="ghost" size="sm" className="-ml-3 whitespace-nowrap">
                 <Icon as={ArrowLeft} size={14} />
                 Back to Blog
@@ -177,15 +119,12 @@ export default function BlogPost({ post, mdxSource, headings }) {
               </div>
             </article>
 
+            {/* Keep the TOC's 18rem width; it may use the page margin left by the centred column. */}
             {showToc && (
-              <aside className="hidden xl:col-start-3 xl:row-start-1 xl:block">
+              <aside className="hidden xl:col-start-3 xl:row-start-1 xl:block xl:w-[18rem]">
                 <Toc headings={headings} activeId={activeId} />
               </aside>
             )}
-
-            <div className="mt-10 xl:col-start-2">
-              <Comments />
-            </div>
           </div>
         </Page>
       </Reveal>
@@ -229,8 +168,11 @@ export async function getStaticProps({ params }) {
         rehypeCodeTitle, // ```c title="x.c" -> data-title on the <code>, read by CodeBlock
         rehypeCodeHighlight, // ```c highlight="2,4-6" -> data-highlight, read by CodeBlock
         rehypeHighlight, // highlighting happens here, once, not in the browser
+        rehypeFunctionCalls, // plain call sites get the same token as function declarations
         rehypeSlug,
         rehypeCitationLabel, // GFM's "Footnotes" heading becomes "Citations"
+        rehypeCitationIds, // ids read `citation-1` / `citation-ref-1`, not `user-content-fn-*`
+        rehypeCitationTargets, // citation links open in a new tab; backrefs do not
         [rehypeCollectHeadings, headings],
         [
           rehypeAutolinkHeadings,
@@ -258,7 +200,6 @@ export async function getStaticProps({ params }) {
         dateLabel: formatPostDate(post.date),
         author: post.author,
         image: post.image,
-        emoji: post.emoji,
         preview: post.preview,
         tags: post.tags,
         readingTime: post.readingTime,

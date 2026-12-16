@@ -15,13 +15,20 @@
   max-height: calc(100vh / var(--site-zoom) - 7rem);
 }
 
-/* ---------- Body: a 48rem column at 17px / 1.7 ---------- */
+/* ---------- Body: a 48rem column at 17px / 1.6 (16px on phones) ---------- */
 
 .post-body {
   font-size: 1.0625rem;
-  line-height: 1.7;
+  line-height: 1.6;
   color: var(--ink);
   overflow-wrap: break-word;
+}
+
+/* Phones: match the page's normal text, which drops to 16px. */
+@media (max-width: 39.999rem) {
+  .post-body {
+    font-size: 1rem;
+  }
 }
 
 .post-body > * + * {
@@ -300,12 +307,6 @@
   vertical-align: middle;
 }
 
-.post-body .footnotes a[data-footnote-backref]::before {
-  content: "\2191\FE0E";
-  font-family: var(--font-lilex), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.75rem;
-}
-
 .post-body .footnotes a[data-footnote-backref]:hover {
   border-color: var(--rule-strong);
   color: var(--ink);
@@ -437,6 +438,11 @@
   font-weight: 600;
 }
 
+/* Function names reuse the keyword accent; types and the other titles stay ink. */
+.hljs-title.function_ {
+  color: var(--accent);
+}
+
 .hljs-meta {
   color: var(--ink-muted);
 }
@@ -471,7 +477,7 @@
  */
 .til-body {
   font-size: 1rem;
-  line-height: 1.65;
+  line-height: 1.55;
 }
 
 .til-body > * + * {
