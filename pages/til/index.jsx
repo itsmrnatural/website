@@ -3,7 +3,7 @@ import TilEntry from "@components/TilEntry";
 import { EmptyState, Page, PageHeader, Reveal } from "@components/ui";
 import { getAllTilEntries } from "@lib/til";
 
-const INTRO = "Things I learned randomly, here so I wouldn't forget them.";
+const INTRO = "Interesting things I learned randomly, here so I wouldn't forget them.";
 
 /**
  * TIL: short dated notes, every one shown in full on this single page, newest first. There

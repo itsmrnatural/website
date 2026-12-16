@@ -7,4 +7,4 @@
  * layout can be judged before the picture exists. The picture is drawn about 224px wide,
  * portrait (4:5); photos are cropped to fit (object-cover), so keep the subject near the middle.
  */
-export const aboutFigure = { src: "", alt: "", caption: "caption" };
+export const aboutFigure = { src: "", alt: "", caption: "Redacted" };

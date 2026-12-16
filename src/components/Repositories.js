@@ -134,7 +134,7 @@ export function FeaturedProjects({ projects, now }) {
               {meta && <Meta className="sm:shrink-0 sm:text-right">{meta}</Meta>}
             </div>
 
-            <p className="max-w-measure text-body text-ink">{blurb}</p>
+            <p className="max-w-summary text-body text-ink text-pretty">{blurb}</p>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               {stack.length > 0 && (

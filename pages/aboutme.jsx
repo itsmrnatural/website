@@ -27,40 +27,28 @@ const socialIcons = {
 // Contact is one list, one place. Source belongs next to the licence in the footer.
 const contacts = site.socials.filter((social) => social.id !== "source");
 
-const intro =
-  "So, I don't have much to write here. But I guess welcome to my site. I'll fix this section one day, hopefully.";
-
-// Placeholder copy until the owner writes their own paragraphs.
 const paragraphs = [
-  "TODO(owner): paragraph one. What I build.",
-  "TODO(owner): paragraph two. What I'm learning at NIT Delhi.",
-  "TODO(owner): paragraph three. What I read and listen to.",
+  "Managing coursework with what's really important like system design, debugging, fault testing and the biggest: having fun, else I would not. ",
+  "Recently I got into fantasy novels, things I like most about them are, that fantasy authors write a lot, like a real lot, so you're instantly dropped into worlds that you can read for months, as soon as you open the first one. Underdog or rebellion stories excite me most, seeing characters challenge a force larger than themselves, say Luthen Rael (Andor).",
+  "You can talk to me about anything technical or thought-provoking, or separately nerd out with me on movies, novels, and f1. Just hit me up.",
 ];
 
 const experience = [
   {
-    title: "Personal Projects",
+    title: "Self-taught Developer",
     period: "2019 - Present",
-    description:
-      "Developed multiple applications using python, this web stack, etc. Experimenting with different technologies and frameworks.",
+    description: "Self-learnt through online courses, documentation, and hands-on approach. Developed multiple applications using python, this web stack, etc. Experimenting with different technologies and frameworks.",
   },
 ];
 
 const education = [
   {
     institution: "National Institute Of Technology, Delhi",
-    degree: "B.Eng. — Computer Science & Engineering",
+    degree: "Computer Science & Engineering",
     period: "2025 - Present",
-    description:
-      "Pursuing my engineering course from this institution. Let's see what this journey entails.",
+    description: "Pursuing my engineering course from this institution. Let's see what will happen next.",
   },
-  {
-    institution: "Self-taught Developer",
-    degree: "Web Development & Programming",
-    period: "2019 - Present",
-    description:
-      "Self-learnt through online courses, documentation, and hands-on approach. Trying and learning strange languages.",
-  },
+  
 ];
 
 /**
@@ -75,24 +63,25 @@ export default function AboutMe() {
 
       <Reveal>
         <Page>
-          <PageHeader title="About Me" />
+          <div className="space-y-4">
+            <PageHeader title="About Me" />
 
-          {/* Text left, one picture right, tops level. Below sm the picture sits under the text. */}
-          <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_14rem] sm:gap-x-10">
-            <div className="min-w-0 space-y-5">
-              <p className="max-w-measure text-h2 font-semibold tracking-tight text-ink text-trim-top">{intro}</p>
-              {paragraphs.map((paragraph) => (
-                <p key={paragraph} className="max-w-measure text-body text-ink-muted">
-                  {paragraph}
-                </p>
-              ))}
+            {/* Text left, one picture right, tops level. Below sm the picture sits under the text. */}
+            <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_14rem] sm:gap-x-10">
+              <div className="min-w-0 space-y-5">
+                {paragraphs.map((paragraph) => (
+                  <p key={paragraph} className="max-w-measure text-body text-ink-muted">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+              <Figure
+                {...aboutFigure}
+                sizes="(min-width: 640px) 224px, 256px"
+                imageClassName="aspect-[4/5]"
+                className="max-w-64 sm:max-w-none sm:self-start"
+              />
             </div>
-            <Figure
-              {...aboutFigure}
-              sizes="(min-width: 640px) 224px, 256px"
-              imageClassName="aspect-[4/5]"
-              className="max-w-64 sm:max-w-none sm:self-start"
-            />
           </div>
 
           <Section title="Experience">

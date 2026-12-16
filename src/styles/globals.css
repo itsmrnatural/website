@@ -35,9 +35,9 @@
   --text-meta: 0.875rem;
   --text-meta--line-height: 1.5;
   --text-body: 1.0625rem;
-  --text-body--line-height: 1.65;
+  --text-body--line-height: 1.55;
   --text-lead: 1.25rem;
-  --text-lead--line-height: 1.55;
+  --text-lead--line-height: 1.5;
   --text-h2: 1.75rem;
   --text-h2--line-height: 1.2;
   --text-display: clamp(2.5rem, calc(5.6vw / var(--site-zoom)), 3.75rem);
@@ -107,17 +107,6 @@
 @media (min-width: 80rem) {
   :root {
     --site-zoom: 0.8;
-  }
-}
-
-/* At that 80% zoom, 17.5px is the smallest size that still draws at 14px or more. Every
-   text step starts there; weight and colour carry the hierarchy. */
-@media (min-width: 80rem) {
-  body,
-  .text-micro,
-  .text-meta,
-  .text-body {
-    font-size: 1.09375rem;
   }
 }
 
@@ -193,6 +182,27 @@ body {
   @apply font-sans text-body;
   background: var(--paper);
   color: var(--ink);
+}
+
+/* Phones: 17px is a little heavy at this measure, so normal text drops to 16px. Headings,
+   meta and lead sizes keep their own scale. */
+@media (max-width: 39.999rem) {
+  body,
+  .text-body {
+    font-size: 1rem;
+  }
+}
+
+/* At the desktop zoom, 17.5px is the smallest size that still draws at 14px or more. Every
+   text step starts there; weight and colour carry the hierarchy. This comes after `body` so
+   the body rule cannot undo it. */
+@media (min-width: 80rem) {
+  body,
+  .text-micro,
+  .text-meta,
+  .text-body {
+    font-size: 1.09375rem;
+  }
 }
 
 ::selection {
