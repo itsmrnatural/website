@@ -66,12 +66,26 @@ export function ErrorState({
   );
 }
 
-export function ErrorScreen({
-  code = "404",
-  title = "Page Not Found",
-  description = "Looks like this page took a break and never came back.",
-  onRetry,
-}) {
+/** Error copy by status. ErrorScreen resolves it so pages never restate the words. */
+const errorCopy = {
+  404: {
+    title: "Page Not Found",
+    description: "Well, stop wandering around for pages that don't exist.",
+  },
+  500: {
+    title: "Internal Server Error",
+    description: "Well, looks like the server exploded.",
+  },
+  other: {
+    title: "An Error Occurred",
+    description: "Something unexpected happened. Please try again.",
+  },
+};
+
+export function ErrorScreen({ code = "404", title, description, onRetry }) {
+  const status = Number(code);
+  const copy = errorCopy[code] ?? (status >= 500 ? errorCopy[500] : errorCopy.other);
+
   return (
     <div className="py-16 sm:py-24 space-y-6 max-w-measure">
       <Meta className="uppercase tracking-wider">Error</Meta>
@@ -79,8 +93,8 @@ export function ErrorScreen({
         {code}
       </p>
       <div className="space-y-2">
-        <h1 className="text-h2 font-semibold tracking-tight text-ink">{title}</h1>
-        <p className="text-lead text-ink-muted">{description}</p>
+        <h1 className="text-h2 font-semibold tracking-tight text-ink">{title ?? copy.title}</h1>
+        <p className="text-lead text-ink-muted">{description ?? copy.description}</p>
       </div>
 
       <div className="pt-2 flex flex-wrap items-center gap-3">

@@ -11,19 +11,6 @@ function ErrorPage({ statusCode }) {
   // Default to 500 if no status code
   const code = statusCode || 500;
   const isServerError = code >= 500;
-  const isNotFound = code === 404;
-
-  const title = isServerError
-    ? "Internal Server Error"
-    : isNotFound
-      ? "Page Not Found"
-      : "An Error Occurred";
-
-  const description = isServerError
-    ? "Oops! Looks like the server spilled its coffee."
-    : isNotFound
-      ? "Looks like this page took a coffee break and never came back."
-      : "Something unexpected happened. Please try again.";
 
   return (
     <>
@@ -33,8 +20,6 @@ function ErrorPage({ statusCode }) {
         <Page width="measure">
           <ErrorScreen
             code={String(code)}
-            title={title}
-            description={description}
             onRetry={isServerError ? () => window.location.reload() : undefined}
           />
         </Page>

@@ -12,11 +12,7 @@ export default function NotFound() {
 
       <Reveal>
         <Page width="measure">
-          <ErrorScreen
-            code="404"
-            title="Page Not Found"
-            description="Looks like this page took a break and never came back."
-          />
+          <ErrorScreen />
         </Page>
       </Reveal>
     </>
