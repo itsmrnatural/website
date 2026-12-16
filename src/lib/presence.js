@@ -127,9 +127,6 @@ function subscribe(onChange) {
 const getSnapshot = () => state;
 const getServerSnapshot = () => LOADING;
 
-/** Exposed for the hook below; not part of the public API. */
-export const presenceStore = { subscribe, getSnapshot, getServerSnapshot };
-
 /** Current Discord presence. Safe to call from any number of components. */
 export function usePresence() {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
