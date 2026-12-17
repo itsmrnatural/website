@@ -175,17 +175,9 @@ export default function Blog({ posts, tags }) {
                   />
                 ) : (
                   <Ledger>
-                    {results.map((post, index) => (
+                    {results.map((post) => (
                       <LedgerRow
                         key={post.slug}
-                        leading={
-                          <span
-                            className="font-mono text-meta text-ink-muted tabular-nums"
-                            aria-hidden="true"
-                          >
-                            {String(index + 1).padStart(2, "0")}
-                          </span>
-                        }
                         title={post.title}
                         href={`/blog/${post.slug}`}
                         meta={<span className="text-micro">{postMeta(post)}</span>}
