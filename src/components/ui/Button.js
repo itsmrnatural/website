@@ -23,7 +23,6 @@ export default function Button({
   href,
   external = false,
   label,
-  type = "button",
   className = "",
   children,
   ...rest
@@ -69,7 +68,7 @@ export default function Button({
   }
 
   return (
-    <button type={type} aria-label={ariaLabel} className={classes} {...rest}>
+    <button type="button" aria-label={ariaLabel} className={classes} {...rest}>
       {children}
     </button>
   );
