@@ -63,13 +63,15 @@ const MODES = ["light", "dark"];
 const outDir = join(process.cwd(), "verify-out");
 
 function slugFor(route) {
-  if (route === "/") return "home";
+  if (route === "/") {
+    return "home";
+  }
   return (
     route
       .replace(/[?#].*$/, "")
-      .replace(/^\/+|\/+$/g, "")
-      .replace(/[^a-zA-Z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "") || "home"
+      .replaceAll(/^\/+|\/+$/g, "")
+      .replaceAll(/[^a-zA-Z0-9]+/g, "-")
+      .replaceAll(/^-+|-+$/g, "") || "home"
   );
 }
 
@@ -154,7 +156,7 @@ for (const mode of MODES) {
       if (openSelectors.length > 0) {
         for (const selector of openSelectors) {
           try {
-            await page.locator(selector).first().click({ timeout: 5_000 });
+            await page.locator(selector).first().click({ timeout: 5000 });
             await page.waitForTimeout(300);
           } catch (error) {
             pageErrors.push(`open ${selector}: ${error.message}`);
@@ -181,7 +183,9 @@ for (const mode of MODES) {
       report.results.push(entry);
 
       const issueCount = violations.length + openViolations.length + entry.pageErrors.length;
-      if (issueCount > 0 || (status !== null && status >= 500)) failures += 1;
+      if (issueCount > 0 || (status !== null && status >= 500)) {
+        failures += 1;
+      }
 
       const badge = issueCount === 0 && (status ?? 0) < 500 ? "ok" : "FAIL";
       console.log(

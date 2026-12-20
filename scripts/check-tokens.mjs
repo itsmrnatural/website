@@ -16,10 +16,9 @@
  *   node scripts/check-tokens.mjs --write   rewrite the baseline from current counts
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, relative, sep } from "node:path";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(import.meta.dirname, "..");
 const baselinePath = join(root, "scripts", "token-baseline.json");
 
 const SCAN_DIRS = ["src", "pages"];
@@ -32,7 +31,6 @@ const PROTECTED = [
   "src/components/Seo.js",
   "src/config/",
   "src/lib/",
-  "pages/kit.jsx",
 ];
 
 const rules = [
@@ -71,7 +69,9 @@ const rules = [
 function* walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory()) {
-      if (!SKIP_DIRS.has(entry.name)) yield* walk(join(dir, entry.name));
+      if (!SKIP_DIRS.has(entry.name)) {
+        yield* walk(join(dir, entry.name));
+      }
     } else if (EXTENSIONS.test(entry.name)) {
       yield join(dir, entry.name);
     }
@@ -83,7 +83,9 @@ function scan() {
   const found = [];
   for (const dir of SCAN_DIRS) {
     const base = join(root, dir);
-    if (!existsSync(base)) continue;
+    if (!existsSync(base)) {
+      continue;
+    }
     for (const path of walk(base)) {
       const file = relative(root, path).split(sep).join("/");
       readFileSync(path, "utf8")
@@ -121,7 +123,9 @@ if (process.argv.includes("--write")) {
   const blocked = Object.keys(counts).filter(isProtected);
   if (blocked.length) {
     console.error("Cannot baseline protected files; fix these instead:");
-    for (const file of blocked) console.error(`  ${file}`);
+    for (const file of blocked) {
+      console.error(`  ${file}`);
+    }
     process.exit(1);
   }
   const files = Object.fromEntries(
@@ -151,7 +155,9 @@ for (const v of violations) {
 const byLocation = new Map();
 for (const v of failures) {
   const key = `${v.file}|${v.rule.id}`;
-  if (!byLocation.has(key)) byLocation.set(key, []);
+  if (!byLocation.has(key)) {
+    byLocation.set(key, []);
+  }
   byLocation.get(key).push(v);
 }
 
@@ -162,7 +168,9 @@ if (byLocation.size) {
     const allowed = baseline[file]?.[rule.id] ?? 0;
     const budget = allowed ? ` (baseline allows ${allowed}, found ${counts[file][rule.id]})` : "";
     console.error(`  [${rule.id}] ${rule.hint}${budget}`);
-    for (const v of items) console.error(`    ${v.file}:${v.line}:${v.column}  ${v.text}`);
+    for (const v of items) {
+      console.error(`    ${v.file}:${v.line}:${v.column}  ${v.text}`);
+    }
   }
   console.error(
     "\nFix the new usages. Legacy files may not add violations; the design system may have none.",

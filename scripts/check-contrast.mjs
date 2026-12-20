@@ -10,11 +10,10 @@
  * `rule` and `leader` are decorative (hairlines, dot leaders) and are not checked.
  */
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 const css = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), "..", "src", "styles", "globals.css"),
+  join(import.meta.dirname, "..", "src", "styles", "globals.css"),
   "utf8",
 );
 
@@ -25,7 +24,9 @@ const blocks = {
 
 function readTokens(mode) {
   const match = css.match(blocks[mode]);
-  if (!match) throw new Error(`Could not find the ${mode} token block in globals.css`);
+  if (!match) {
+    throw new Error(`Could not find the ${mode} token block in globals.css`);
+  }
   const tokens = {};
   for (const [, name, value] of match[1].matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
     tokens[name] = value.trim();
@@ -38,12 +39,14 @@ function parseColor(value) {
   const hex = value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
   if (hex) {
     const h = hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join("") : hex[1];
-    return { rgb: [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)), alpha: 1 };
+    return { rgb: [0, 2, 4].map((i) => Number.parseInt(h.slice(i, i + 2), 16)), alpha: 1 };
   }
   const fn = value.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[/,]\s*([\d.]+)(%?))?\s*\)$/i);
   if (fn) {
-    let alpha = fn[4] === undefined ? 1 : parseFloat(fn[4]);
-    if (fn[5] === "%") alpha /= 100;
+    let alpha = fn[4] === undefined ? 1 : Number.parseFloat(fn[4]);
+    if (fn[5] === "%") {
+      alpha /= 100;
+    }
     return { rgb: [fn[1], fn[2], fn[3]].map(Number), alpha };
   }
   throw new Error(`Unsupported colour value: ${value}`);
@@ -96,7 +99,9 @@ for (const mode of Object.keys(blocks)) {
     const bgRgb = bg.rgb;
     const value = ratio(blend(fg, bgRgb), bgRgb);
     const ok = value >= min;
-    if (!ok) failed += 1;
+    if (!ok) {
+      failed += 1;
+    }
     console.log(
       `  ${ok ? "✔" : "✖"} ${`${fgName} on ${bgName}`.padEnd(26)} ${value.toFixed(2).padStart(5)}:1  (need ${min})  ${use}`,
     );
