@@ -1,5 +1,5 @@
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 import matter from "gray-matter";
 import readingTime from "reading-time";
 
@@ -17,10 +17,14 @@ export function formatPostDate(date) {
   // Keep the literal frontmatter date: a timezone-less datetime would otherwise shift
   // to the previous day in some zones.
   const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date));
-  if (iso) return `${iso[1]}.${iso[2]}.${iso[3]}`;
+  if (iso) {
+    return `${iso[1]}.${iso[2]}.${iso[3]}`;
+  }
 
   const parsed = new Date(date);
-  if (Number.isNaN(parsed.getTime())) return "";
+  if (Number.isNaN(parsed.getTime())) {
+    return "";
+  }
   return `${parsed.getUTCFullYear()}.${pad(parsed.getUTCMonth() + 1)}.${pad(parsed.getUTCDate())}`;
 }
 
@@ -53,8 +57,12 @@ export function toIndexEntry(post) {
  */
 export function rehypeCollectHeadings(headings) {
   const textOf = (node) => {
-    if (node.type === "text") return node.value;
-    if (node.type === "element" && node.tagName === "sup") return "";
+    if (node.type === "text") {
+      return node.value;
+    }
+    if (node.type === "element" && node.tagName === "sup") {
+      return "";
+    }
     return (node.children || []).map(textOf).join("");
   };
 
@@ -85,7 +93,9 @@ export function rehypeCodeTitle() {
       const code = (node.children || []).find((child) => child.type === "element" && child.tagName === "code");
       const meta = code?.data?.meta;
       const match = typeof meta === "string" && meta.match(/\btitle=(?:"([^"]*)"|'([^']*)')/);
-      if (match) code.properties = { ...code.properties, dataTitle: match[1] ?? match[2] };
+      if (match) {
+        code.properties = { ...code.properties, dataTitle: match[1] ?? match[2] };
+      }
     }
     (node.children || []).forEach(visit);
   };
@@ -104,7 +114,9 @@ export function rehypeCodeHighlight() {
       const code = (node.children || []).find((child) => child.type === "element" && child.tagName === "code");
       const meta = code?.data?.meta;
       const match = typeof meta === "string" && meta.match(/\bhighlight=(?:"([^"]*)"|'([^']*)')/);
-      if (match) code.properties = { ...code.properties, dataHighlight: match[1] ?? match[2] };
+      if (match) {
+        code.properties = { ...code.properties, dataHighlight: match[1] ?? match[2] };
+      }
     }
     (node.children || []).forEach(visit);
   };
@@ -140,6 +152,37 @@ const NOT_CALLS = new Set([
   "with",
 ]);
 
+function splitText(node) {
+  const parts = [];
+  let last = 0;
+
+  for (const match of node.value.matchAll(FUNCTION_CALL)) {
+    const name = match[1];
+    if (NOT_CALLS.has(name)) {
+      continue;
+    }
+    const start = match.index;
+    if (start > last) {
+      parts.push({ type: "text", value: node.value.slice(last, start) });
+    }
+    parts.push({
+      type: "element",
+      tagName: "span",
+      properties: { className: ["hljs-title", "function_"] },
+      children: [{ type: "text", value: name }],
+    });
+    last = start + name.length;
+  }
+
+  if (last === 0) {
+    return node;
+  }
+  if (last < node.value.length) {
+    parts.push({ type: "text", value: node.value.slice(last) });
+  }
+  return parts;
+}
+
 /**
  * Rehype plugin: gives plain function calls (a name followed by "(") the same
  * `hljs-title function_` token highlight.js uses for declarations, so calls and definitions
@@ -148,34 +191,15 @@ const NOT_CALLS = new Set([
  * @returns {Function} Rehype transformer
  */
 export function rehypeFunctionCalls() {
-  const splitText = (node) => {
-    const parts = [];
-    let last = 0;
-
-    for (const match of node.value.matchAll(FUNCTION_CALL)) {
-      const name = match[1];
-      if (NOT_CALLS.has(name)) continue;
-      const start = match.index;
-      if (start > last) parts.push({ type: "text", value: node.value.slice(last, start) });
-      parts.push({
-        type: "element",
-        tagName: "span",
-        properties: { className: ["hljs-title", "function_"] },
-        children: [{ type: "text", value: name }],
-      });
-      last = start + name.length;
-    }
-
-    if (last === 0) return node;
-    if (last < node.value.length) parts.push({ type: "text", value: node.value.slice(last) });
-    return parts;
-  };
-
   const visit = (node) => {
     if (node.type === "element" && node.tagName === "code") {
       const classes = node.properties?.className || [];
-      if (!classes.includes("hljs")) return;
-      if (classes.includes("language-plaintext") || classes.includes("language-text")) return;
+      if (!classes.includes("hljs")) {
+        return;
+      }
+      if (classes.includes("language-plaintext") || classes.includes("language-text")) {
+        return;
+      }
       node.children = node.children.flatMap((child) =>
         child.type === "text" ? splitText(child) : child
       );
@@ -306,7 +330,9 @@ function proseForReadingTime(content) {
     }
 
     const closing = line.match(/^[ \t]*(`{3,}|~{3,})[ \t]*$/);
-    if (closing && closing[1][0] === fence[0] && closing[1].length >= fence.length) fence = null;
+    if (closing && closing[1][0] === fence[0] && closing[1].length >= fence.length) {
+      fence = null;
+    }
   }
 
   return prose.join("\n");
