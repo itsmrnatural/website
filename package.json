@@ -30,7 +30,9 @@
   },
   "pnpm": {
     "overrides": {
-      "eslint-plugin-import": "npm:eslint-plugin-import-x@^4.16.2"
+      "eslint-plugin-import": "npm:eslint-plugin-import-x@^4.16.2",
+      "js-yaml@3": "^3.15.2",
+      "cross-spawn": "^7.1.1"
     },
     "patchedDependencies": {
       "eslint-plugin-react@7.37.5": "patches/eslint-plugin-react@7.37.5.patch"
