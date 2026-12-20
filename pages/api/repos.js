@@ -1,7 +1,7 @@
 import { site } from "@config/site";
 
 const GITHUB_API = "https://api.github.com";
-const EXCLUDED_ORGS = ["pypke"];
+const EXCLUDED_ORGS = new Set(["pypke"]);
 const TIMEOUT_MS = 8000;
 
 /** Request headers. The token is optional: a missing one must not send "Bearer undefined" (GitHub answers 401). */
@@ -81,7 +81,7 @@ export async function getRepositories() {
   }
 
   return raw
-    .filter((repo) => !repo.private && !EXCLUDED_ORGS.includes(repo.owner.login.toLowerCase()))
+    .filter((repo) => !repo.private && !EXCLUDED_ORGS.has(repo.owner.login.toLowerCase()))
     .map(toRepo);
 }
 
@@ -93,6 +93,14 @@ export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.setHeader("Allow", "GET, HEAD");
     res.status(405).json({ error: "Method not allowed" });
+    return;
+  }
+
+  // The CDN caches per full URL, so `/api/repos?junk=...` misses the cache. Send query
+  // strings back to the canonical URL without calling GitHub; the redirect is cacheable.
+  if (req.url?.includes("?")) {
+    res.setHeader("Cache-Control", "public, s-maxage=86400");
+    res.redirect(308, "/api/repos");
     return;
   }
 
