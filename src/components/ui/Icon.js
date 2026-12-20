@@ -6,7 +6,9 @@ export default function Icon({
   className = "",
   ...rest
 }) {
-  if (!Glyph) return null;
+  if (!Glyph) {
+    return null;
+  }
 
   return (
     <Glyph

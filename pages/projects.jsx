@@ -26,7 +26,9 @@ export async function getStaticProps() {
 
     const canKeepStalePage =
       process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build";
-    if (canKeepStalePage) throw error;
+    if (canKeepStalePage) {
+      throw error;
+    }
 
     return { props: { repos: [], generatedAt: new Date().toISOString(), failed: true }, revalidate: 60 };
   }
@@ -58,8 +60,11 @@ export default function Projects({ repos: initialRepos, generatedAt: initialGene
   }, []);
 
   let status = "ready";
-  if (retrying) status = "loading";
-  else if (!retried && (failed || retryFailed)) status = "error";
+  if (retrying) {
+    status = "loading";
+  } else if (!retried && (failed || retryFailed)) {
+    status = "error";
+  }
 
   // Only meaningful when there is data; an error state leaves the line out.
   const fetched = ageLabel(generatedAt, now);
@@ -70,7 +75,9 @@ export default function Projects({ repos: initialRepos, generatedAt: initialGene
     setRetryFailed(false);
     try {
       const response = await fetch("/api/repos");
-      if (!response.ok) throw new Error(`/api/repos returned ${response.status}`);
+      if (!response.ok) {
+        throw new Error(`/api/repos returned ${response.status}`);
+      }
       setRetried(await response.json());
     } catch (error) {
       console.error("Projects: retry failed:", error);

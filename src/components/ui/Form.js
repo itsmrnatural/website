@@ -31,7 +31,9 @@ export function Field({
   const inputRef = externalRef || internalRef;
 
   useEffect(() => {
-    if (!enableShortcut) return;
+    if (!enableShortcut) {
+      return;
+    }
 
     const onKeyDown = (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key === "/") {

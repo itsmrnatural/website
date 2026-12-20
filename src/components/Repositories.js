@@ -34,15 +34,25 @@ const DAY = 86_400_000;
  */
 export function updatedLabel(pushedAt, now) {
   const then = Date.parse(pushedAt);
-  if (!pushedAt || Number.isNaN(then) || Number.isNaN(now)) return null;
+  if (!pushedAt || Number.isNaN(then) || Number.isNaN(now)) {
+    return null;
+  }
 
   const days = Math.max(0, Math.floor((now - then) / DAY));
-  if (days < 1) return "today";
-  if (days === 1) return "1d ago";
-  if (days < 30) return `${days}d ago`;
+  if (days < 1) {
+    return "today";
+  }
+  if (days === 1) {
+    return "1d ago";
+  }
+  if (days < 30) {
+    return `${days}d ago`;
+  }
 
   const months = Math.floor(days / 30);
-  if (months < 12) return `${months}mo ago`;
+  if (months < 12) {
+    return `${months}mo ago`;
+  }
 
   const years = Math.floor(days / 365);
   return `${years}y ago`;
@@ -51,14 +61,22 @@ export function updatedLabel(pushedAt, now) {
 /** "just now", "12m ago", "5h ago", then updatedLabel's days. For stating how old the data is. */
 export function ageLabel(value, now) {
   const then = Date.parse(value);
-  if (!value || Number.isNaN(then) || Number.isNaN(now)) return null;
+  if (!value || Number.isNaN(then) || Number.isNaN(now)) {
+    return null;
+  }
 
   const minutes = Math.floor(Math.max(0, now - then) / 60_000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 1) {
+    return "just now";
+  }
+  if (minutes < 60) {
+    return `${minutes}m ago`;
+  }
 
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) {
+    return `${hours}h ago`;
+  }
 
   return updatedLabel(value, now);
 }
@@ -92,7 +110,9 @@ export function selectRepos(repos, { language, query, sort }) {
   return repos
     .filter((repo) => !language || repo.language === language)
     .filter((repo) => {
-      if (!text) return true;
+      if (!text) {
+        return true;
+      }
       return [repo.name, repo.description, repo.topics.join(" ")]
         .filter(Boolean)
         .some((field) => field.toLowerCase().includes(text));
@@ -206,7 +226,9 @@ export default function Repositories({ repos, now, status = "ready", onRetry }) 
 
   // Keyboard users keep their place: focus moves to the first new row.
   useEffect(() => {
-    if (focusIndex.current === null) return;
+    if (focusIndex.current === null) {
+      return;
+    }
     listRef.current?.querySelectorAll("li a")[focusIndex.current]?.focus();
     focusIndex.current = null;
   }, [visible]);

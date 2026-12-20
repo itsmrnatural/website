@@ -26,7 +26,9 @@ const tokensPath = path.join(process.cwd(), "src/styles/globals.css");
 /** "rgb(24 24 27 / 14%)" is valid CSS but not valid Satori; "rgba(24, 24, 27, 0.14)" is. */
 export function toSatoriColor(value) {
   const match = value.match(/^rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*(?:\/\s*([\d.]+)(%?))?\s*\)$/);
-  if (!match) return value;
+  if (!match) {
+    return value;
+  }
   const [, r, g, b, amount, percent] = match;
   const alpha = amount === undefined ? 1 : percent ? Number(amount) / 100 : Number(amount);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
@@ -35,11 +37,15 @@ export function toSatoriColor(value) {
 /** The light theme's paper, ink and rule tokens, from globals.css. */
 export function readColors(css) {
   const block = css.match(/:root,\s*\.light\s*\{([^}]*)\}/)?.[1];
-  if (!block) throw new Error("og: could not find the :root token block in globals.css");
+  if (!block) {
+    throw new Error("og: could not find the :root token block in globals.css");
+  }
 
   const read = (name) => {
     const value = block.match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1]?.trim();
-    if (!value) throw new Error(`og: token --${name} not found in globals.css`);
+    if (!value) {
+      throw new Error(`og: token --${name} not found in globals.css`);
+    }
     return toSatoriColor(value);
   };
 

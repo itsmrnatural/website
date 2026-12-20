@@ -17,7 +17,9 @@ export function useActiveHeading(headings) {
 
   useEffect(() => {
     const elements = headings.map((heading) => document.getElementById(heading.id)).filter(Boolean);
-    if (elements.length === 0) return undefined;
+    if (elements.length === 0) {
+      return undefined;
+    }
 
     let frame = 0;
 
@@ -25,14 +27,18 @@ export function useActiveHeading(headings) {
       frame = 0;
       let current = "";
       for (const element of elements) {
-        if (element.getBoundingClientRect().top > ACTIVE_OFFSET) break;
+        if (element.getBoundingClientRect().top > ACTIVE_OFFSET) {
+          break;
+        }
         current = element.id;
       }
       setActiveId(current);
     };
 
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (!frame) {
+        frame = requestAnimationFrame(update);
+      }
     };
 
     schedule();
@@ -42,7 +48,9 @@ export function useActiveHeading(headings) {
     return () => {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      if (frame) cancelAnimationFrame(frame);
+      if (frame) {
+        cancelAnimationFrame(frame);
+      }
     };
   }, [headings]);
 

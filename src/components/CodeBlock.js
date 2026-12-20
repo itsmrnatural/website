@@ -49,9 +49,13 @@ const shellLanguages = new Set(["bash", "sh", "shell", "zsh", "console"]);
  * so the result can be pasted straight into a terminal.
  */
 function textForClipboard(code, language) {
-  if (!shellLanguages.has(language.toLowerCase())) return code;
+  if (!shellLanguages.has(language.toLowerCase())) {
+    return code;
+  }
   const lines = code.split("\n");
-  if (!lines.some((line) => /^\$[ \t]/.test(line))) return code;
+  if (!lines.some((line) => /^\$[ \t]/.test(line))) {
+    return code;
+  }
 
   return lines
     .map((line) => line.match(/^[$>][ \t]+(.*)$/))
@@ -62,9 +66,15 @@ function textForClipboard(code, language) {
 
 /** The plain text of a rendered tree: what "Copy" puts on the clipboard. */
 const textOf = (node) => {
-  if (typeof node === "string" || typeof node === "number") return String(node);
-  if (Array.isArray(node)) return node.map(textOf).join("");
-  if (isValidElement(node)) return textOf(node.props.children);
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return node.map(textOf).join("");
+  }
+  if (isValidElement(node)) {
+    return textOf(node.props.children);
+  }
   return "";
 };
 
@@ -73,7 +83,9 @@ function parseHighlight(value) {
   const highlighted = new Set();
   for (const part of String(value).split(",")) {
     const match = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-    if (!match) continue;
+    if (!match) {
+      continue;
+    }
     const start = Number(match[1]);
     const end = match[2] ? Number(match[2]) : start;
     for (let line = Math.min(start, end); line <= Math.max(start, end); line++) {
@@ -99,7 +111,7 @@ function splitLines(node) {
     return node.reduce(
       (lines, child) => {
         const [first, ...rest] = splitLines(child);
-        lines[lines.length - 1].push(...first);
+        lines.at(-1).push(...first);
         lines.push(...rest);
         return lines;
       },
@@ -138,7 +150,9 @@ export default function CodeBlock({ children }) {
 
     const split = splitLines(code?.props?.children ?? "");
     // The source ends with a newline, which is not a line of its own.
-    if (split.length > 1 && split[split.length - 1].length === 0) split.pop();
+    if (split.length > 1 && split.at(-1).length === 0) {
+      split.pop();
+    }
 
     return {
       codeString: textOf(code?.props?.children ?? "").replace(/\n$/, ""),

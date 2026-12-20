@@ -16,7 +16,9 @@ export default function ReadingProgress({ target = "article" }) {
   useEffect(() => {
     const element = bar.current;
     const article = document.querySelector(target);
-    if (!element || !article) return undefined;
+    if (!element || !article) {
+      return undefined;
+    }
 
     let frame = 0;
 
@@ -29,7 +31,9 @@ export default function ReadingProgress({ target = "article" }) {
     };
 
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (!frame) {
+        frame = requestAnimationFrame(update);
+      }
     };
 
     schedule();
@@ -39,7 +43,9 @@ export default function ReadingProgress({ target = "article" }) {
     return () => {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      if (frame) cancelAnimationFrame(frame);
+      if (frame) {
+        cancelAnimationFrame(frame);
+      }
     };
   }, [target]);
 

@@ -17,7 +17,7 @@ import { discordUserId } from "../config/site";
 const ENDPOINT = `https://api.lanyard.rest/v1/users/${discordUserId}`;
 const POLL_MS = 60_000;
 const MAX_BACKOFF_MS = 5 * 60_000;
-const TIMEOUT_MS = 6_000;
+const TIMEOUT_MS = 6000;
 const STALE_AFTER_FAILURES = 3;
 
 const LOADING = { status: "loading", discordStatus: "offline", spotify: null };
@@ -59,13 +59,17 @@ function emit(next) {
 function schedule() {
   clearTimeout(timer);
   timer = null;
-  if (listeners.size === 0 || document.hidden) return;
+  if (listeners.size === 0 || document.hidden) {
+    return;
+  }
   const delay = failures === 0 ? POLL_MS : Math.min(POLL_MS * 2 ** failures, MAX_BACKOFF_MS);
   timer = setTimeout(load, delay);
 }
 
 async function load() {
-  if (listeners.size === 0) return;
+  if (listeners.size === 0) {
+    return;
+  }
 
   controller?.abort();
   const request = new AbortController();
@@ -74,21 +78,31 @@ async function load() {
 
   try {
     const response = await fetch(ENDPOINT, { signal: request.signal });
-    if (!response.ok) throw new Error(`Lanyard responded ${response.status}`);
+    if (!response.ok) {
+      throw new Error(`Lanyard responded ${response.status}`);
+    }
     const body = await response.json();
-    if (!body?.success) throw new Error("Lanyard reported failure");
+    if (!body?.success) {
+      throw new Error("Lanyard reported failure");
+    }
 
     failures = 0;
     lastLoadedAt = Date.now();
     emit(parse(body.data));
   } catch {
     // Aborted because the last subscriber left: not a failure.
-    if (listeners.size === 0) return;
+    if (listeners.size === 0) {
+      return;
+    }
     failures += 1;
-    if (state.status === "loading" || failures >= STALE_AFTER_FAILURES) emit(UNAVAILABLE);
+    if (state.status === "loading" || failures >= STALE_AFTER_FAILURES) {
+      emit(UNAVAILABLE);
+    }
   } finally {
     clearTimeout(timeout);
-    if (controller === request) controller = null;
+    if (controller === request) {
+      controller = null;
+    }
     schedule();
   }
 }
@@ -98,7 +112,7 @@ function onVisibilityChange() {
     clearTimeout(timer);
     timer = null;
   } else if (listeners.size > 0 && (lastLoadedAt === null || Date.now() - lastLoadedAt >= POLL_MS)) {
-    load();
+    void load();
   } else {
     schedule();
   }
@@ -109,7 +123,9 @@ function subscribe(onChange) {
 
   if (listeners.size === 1) {
     document.addEventListener("visibilitychange", onVisibilityChange);
-    if (!document.hidden) load();
+    if (!document.hidden) {
+      void load();
+    }
   }
 
   return () => {
