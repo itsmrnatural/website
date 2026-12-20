@@ -1,0 +1,26 @@
+---
+title: "Why cd has to be a shell builtin?"
+date: "2026-12-11"
+tags: ["shell", "linux"]
+---
+
+I was reading about how the kernel tracks the cwd when I came across a problem that I missed way earlier: `cd` can not be a normal program.
+
+When you run a program, the shell performs a `fork()` + `exec()` combo, first cloning itself into a child process (`fork()`), then replacing the child's space with the new program (`exec()`). A cd program that just calls `chdir()` changes the cwd of whichever process calls it. That process is the child not the shell. The child changes directory, exits, but the shell stays where it was.
+
+```bash title="Shell Test" highlight="5,8"
+$ pwd
+/Users/you
+
+$ bash -c 'cd /tmp && pwd'
+/tmp
+
+$ pwd
+/Users/you
+```
+
+So `cd` must run inside the shell's own process, with no fork. That is what a builtin is for: code that executes inside the shell itself, not a separate program.
+
+This is also why `source script.sh` and `./script.sh` differ, the second one runs in a child process, so any change inside it dies with the child, whereas `source` mutates the current shell process, so they remain.
+
+Not every builtin is like this. Some exist due to the same problem, but `echo` and `printf` also exist as programs in `/bin`, so those are really just builtins for speed.
