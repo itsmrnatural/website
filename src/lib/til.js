@@ -1,5 +1,5 @@
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 import matter from "gray-matter";
 import { serialize } from "next-mdx-remote/serialize";
 import rehypeHighlight from "rehype-highlight";
@@ -30,8 +30,10 @@ function fail(file, message, cause) {
 function toDay(file, value) {
   let day;
 
-  if (value instanceof Date) {
-    if (!Number.isNaN(value.getTime())) day = value.toISOString().slice(0, 10);
+  if (Object.prototype.toString.call(value) === "[object Date]") {
+    if (!Number.isNaN(value.getTime())) {
+      day = value.toISOString().slice(0, 10);
+    }
   } else if (typeof value === "string" && DATE_PREFIX.test(value.trim())) {
     day = value.trim().slice(0, 10);
   }
@@ -95,12 +97,18 @@ export function parseTilFile(file, source) {
     const valid =
       Array.isArray(data.tags) &&
       data.tags.every((tag) => typeof tag === "string" && tag.trim() !== "");
-    if (!valid) fail(file, `"tags" must be a list of non-empty strings`);
-    if (new Set(data.tags).size !== data.tags.length) fail(file, `"tags" lists a tag twice`);
+    if (!valid) {
+      fail(file, `"tags" must be a list of non-empty strings`);
+    }
+    if (new Set(data.tags).size !== data.tags.length) {
+      fail(file, `"tags" lists a tag twice`);
+    }
     tags = data.tags;
   }
 
-  if (content.trim() === "") fail(file, "the entry has no body");
+  if (content.trim() === "") {
+    fail(file, "the entry has no body");
+  }
 
   return { slug, title: data.title.trim(), date, tags, content };
 }
@@ -128,7 +136,9 @@ function remarkNoFootnotes() {
  *   tags: string[], mdxSource: Object }>>}
  */
 export async function getAllTilEntries() {
-  if (!fs.existsSync(contentDirectory)) return [];
+  if (!fs.existsSync(contentDirectory)) {
+    return [];
+  }
 
   const files = fs
     .readdirSync(contentDirectory, { withFileTypes: true })
@@ -137,7 +147,9 @@ export async function getAllTilEntries() {
     .sort();
 
   for (const file of files) {
-    if (file.endsWith(".md")) fail(file, "TIL entries are .mdx only; rename the file");
+    if (file.endsWith(".md")) {
+      fail(file, "TIL entries are .mdx only; rename the file");
+    }
   }
 
   const parsed = files
@@ -174,7 +186,9 @@ export async function getAllTilEntries() {
   );
 
   return entries.sort((a, b) => {
-    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    if (a.date !== b.date) {
+      return a.date < b.date ? 1 : -1;
+    }
     return a.slug < b.slug ? -1 : 1;
   });
 }
