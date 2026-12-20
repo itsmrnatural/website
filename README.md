@@ -1,7 +1,7 @@
 # My Website
 
 [![Deployment](https://img.shields.io/badge/Vercel-View%20Deployment-black?style=flat-square)](https://itsmrnatural.vercel.app)
-[![GitHub License](https://img.shields.io/github/license/itsmrnatural/website?label=License&style=flat-square)](/LICENSE.md)
+[![GitHub License](https://img.shields.io/github/license/itsmrnatural/website?label=License&style=flat-square)](/LICENSE)
 [![GitHub Issues](https://img.shields.io/github/issues/itsmrnatural/website?label=Issues&style=flat-square)](https://github.com/itsmrnatural/website/issues)
 [![GitHub Pull Requests](https://img.shields.io/github/issues-pr/itsmrnatural/website?label=Pull%20Requests&style=flat-square)](https://github.com/itsmrnatural/website/pulls)
 
@@ -17,4 +17,4 @@ This project is licensed under the [ISC License](/LICENSE). Feel free to use, mo
 
 ## Contact
 
-Feel free to reach out to me at [itsmrnatural@duck.com](mailto:itsmrnatural@duck.com).
+Feel free to reach out to me at [itsmrnatural[at]duck[dot]com](mailto:itsmrnatural@duck.com).
