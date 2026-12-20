@@ -13,7 +13,7 @@ const eslintConfig = [
     },
   },
   {
-    files: ["src/components/LanyardStatus.js", "pages/blog/\\[id\\].jsx"],
+    files: ["src/components/LanyardStatus.js", String.raw`pages/blog/\[id\].jsx`],
     rules: {
       "@next/next/no-img-element": "off",
     },
