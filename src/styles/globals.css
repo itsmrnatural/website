@@ -5,8 +5,7 @@
  *
  * Utilities compile to the runtime variables below, so a component writes
  * `bg-paper text-ink border-rule` and never a dark: pair. The values switch on
- * `.dark`, which can sit on <html> (the site) or on any wrapper (the /kit page
- * renders light and dark side by side).
+ * `.dark`, which sits on <html>.
  *
  * Contrast (WCAG 2.x; verified by scripts/check-contrast.mjs):
  *   ink on paper 16.1 / 15.4        ink-muted on paper 7.0 / 7.4  (light / dark)
@@ -182,6 +181,15 @@ body {
   @apply font-sans text-body;
   background: var(--paper);
   color: var(--ink);
+}
+
+/* Code is read literally: Lilex's programming ligatures disguise `->`, `!=` and `<=`. */
+code,
+pre,
+kbd,
+samp {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "clig" 0, "calt" 0, "dlig" 0;
 }
 
 /* Phones: 17px is a little heavy at this measure, so normal text drops to 16px. Headings,
