@@ -1,0 +1,252 @@
+---
+title: "Crackme: Victormeloasm's Orbital Relay"
+date: "2026-12-16"
+author: "Natural"
+preview: "What I figured out about this keygen crackme, and where I got stuck."
+tags: ["reverse engineering", "crackme"]
+---
+
+I was looking for an interesting crackme to try, and the name on this one caught my interest. I could recognize it being a decently difficult and fun puzzle instantly. 
+
+This crackme [Orbital Relay](https://crackmes.one/crackme/6afbe8004b6d53e8802ed677) by [Victormeloasm](https://crackmes.one/user/victormeloasm) is my third instance of reverse engineering a binary. (Crackme difficulty: 3, quality: 6)
+
+## First look
+After getting the binary, I ran `file *` first.
+
+```bash highlight="2"
+> file *
+orbital: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), for GNU/Linux 3.2.0, dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, no section header
+```
+
+"ELF executable, for GNU/Linux, probably stripped" is the information I noted. Then I ran `strings -a orbital` on it.
+
+```bash title="strings output portion" highlight="12-13"
+> strings -a orbital
+...
+ORBITAL/V1:
+:SOYUZ/2026
+[!] Invalid username.
+[!] Invalid serial format.
+[-] ACCESS DENIED
+[+] LICENSE ACCEPTED
+ORBITAL RELAY  /  KEYGENME  /  v1.0
+----------------------------------
+Usage: ./orbital-relay <username> <serial>
+Username: 3-32 characters [A-Za-z0-9_.-] (case-sensitive)
+Serial:   XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX (hexadecimal)
+Goal: create a key generator that produces a valid serial for ANY username.
+[+] Orbital relay online. Welcome, operator.
+...
+```
+
+Observing these highlight lines I figured out what this keygen required, so much so that the goal was also spelled out mostly.
+
+**Goal:** Create a keygen that gives a working serial for a given username.
+
+## Decompilation
+Figuring out the goal, I moved on to the next steps of my static analysis. Decompiling it online on [Dogbolt](https://dogbolt.org). Taking the Hex-Rays decompiler output, I first quickly located the main function and began annotating the decompiled C with comments and renames on any part I understood.
+
+```c title="Main function" highlight="14,19-20,24-32,37,39"
+__int64 __fastcall main(int argc, char** argv, char** a3) {
+  ...
+  v31 = __readfsqword(0x28u);
+  if (argc != 3) {
+    puts("ORBITAL RELAY  /  KEYGENME  /  v1.0");
+    puts("----------------------------------");
+    puts("Usage: ./orbital-relay <username> <serial>");
+    puts("Username: 3-32 characters [A-Za-z0-9_.-] (case-sensitive)");
+    puts("Serial:   XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX (hexadecimal)");
+    puts("Goal: create a key generator that produces a valid serial for ANY "
+       "username.");
+    return 2 * (int) (argc != 1);
+  }
+  v5 = argv[1]; // v5 is the username
+  if (strlen(v5) - 3 <= 0x1D) {  // username.len() - 3 <= 29
+    v6 = (int) *v5; // v5[0]
+    if ((_BYTE) v6 == 0) {
+    LABEL_12:
+      v10 = argv[2];  // hexadecimal serial of 8 * 4 proper chars, 3 hyphens
+      if (strlen(v10) == 35) {
+        v11 = argv[2];
+        v12 = 0;
+        while (v12 == 0 || v10[(int) (9 * v12 - 1)] == 45) {
+          v13 = v11[0];
+          if ((int) (v13 - 48) <= 9u) {  // 48 to 57 (48 + 9) are ASCII codes for '0' to '9'
+            v14 = v13 - 48;
+          } else if ((int) (v13 - 97) <= 5u) {  // similarly 'a' to 'f'
+            v14 = v13 - 87;
+          } else if ((int) (v13 - 65) <= 5u) {  // similarly 'A' to 'F'
+            v14 = v13 - 55;
+          }  // above all we did was get the numerical value of the hexcode
+             // and store it inside v14 (edx)
+
+          // ...same operation performed for v11[1] to v11[7]...
+
+          v11 += 9; // moving forwards in serial string
+          v30[v12++] = (16 * ((16 * ((16 * ((16 * ((16 * ((16 * ((16 * v14) | v16)) | v18)) | v20)) | v22)) | v24)) | v26)) | v28;
+          if (v12 == 4) {
+            if ((int) sub_1960(v5, v30) != 0) {
+              puts("[+] LICENSE ACCEPTED");
+              puts("[+] Orbital relay online. Welcome, operator.");
+              return 0;
+            } else {
+              puts("[-] ACCESS DENIED");
+              return 1;
+            }
+          }
+        }
+      }
+      fwrite("[!] Invalid serial format.\n", 1u, 0x1Bu, stderr);
+      return 2;
+    }
+    v7 = 0xFFFBFFFFFFFFE004LL;  // = 18445618173802700804
+    v8 = v5;                    // v5 is the username
+    while (1) {
+      if ((int) ((v6 & 0xDF) - 65) > 0x19u) {
+        v9 = (int) (v6 - 45);
+        if ((int) v9 > 0x32u || _bittest64((const __int64*) &v7, v9)) break;
+      }
+      v6 = (int) *++v8;
+      if ((_BYTE) v6 == 0) goto LABEL_12;
+    }
+  }
+  fwrite("[!] Invalid username.\n", 1u, 0x16u, stderr);
+  return 2;
+}
+```
+
+The most important parts shown with highlight, I understood that we are comparing our `username` string with our parsed `8 * 16 bits serial` code array using the function `sub_1960` on line 39 above.
+
+## Decoding the mysterious functions
+Looking at the function `sub_1960` was a tough task. It calls `sub_1600` in the beginning of the function, so I looked there first. It proved very complex, so making assumptions from its usage, the lines like `sub_1600(&si128, "ORBITAL/V1:", 0xBu);` where `0xB` is just integer 11 in hex unsigned, exactly the length of the string beside it.
+
+I can assume for the time being this function is performing some sort of write on the object `&si128`, storing the three strings one of which is the `username` provided. Skipping a few lines to the portion below I could recognize some mixing going on with `XOR`, `+`, `-` and instructions/functions I did not recognize.
+
+```c title="Part of sub_1960" highlight="1-3,11,15,20,25,29,35,53,59,63-64"
+  v9 = a2[1];
+  v7 = a2[2];
+  v8 = a2[3];
+
+  v10 = _mm_loadl_epi64(&si128);                                 // si128[0:63]
+  v11 = _mm_loadl_epi64((const __m128i*) &si128.m128i_u64[1]);   // si128[64:127]
+  v12 = _mm_loadl_epi64(v52);                                    // v52[0:63]
+  v13 = _mm_loadl_epi64((const __m128i*) &v52[0].m128i_u64[1]);  // v52[64:127]
+  v14 = _mm_unpacklo_epi16(_mm_unpacklo_epi16(v10, v11), _mm_shuffle_epi32(_mm_unpacklo_epi16(v10, v11), 78));
+
+  v15 = *a2 ^ ((rotl(v8 + (v7 ^ 0xE28F41D5), 11) ^ rotl(v9 + (rotl(v7, 3) ^ 0x6C9E7B12), 7)) - 1640531527);
+  v16 = _mm_loadl_epi64((const __m128i*) &qword_2320);
+  v17 = _mm_unpacklo_epi16(_mm_unpacklo_epi16(v12, v13), _mm_shuffle_epi32(_mm_unpacklo_epi16(v12, v13), 78));
+
+  v18 = v9 ^ ((rotl(v15 + (v8 ^ 0x7523A6C9), 12) ^ rotl(v7 + (rotl(v8, 4) ^ 0x914D3FA9), 8)) + 1013904242);
+  v19 = _mm_unpacklo_epi8(_mm_shuffle_epi32(_mm_packus_epi16(_mm_and_si128(_mm_srli_epi16(v14, 8u), v16),
+               _mm_and_si128(_mm_srli_epi16(v17, 8u), v16)), 8),
+               _mm_shuffle_epi32(_mm_packus_epi16(_mm_and_si128(v16, v14), _mm_and_si128(v16, v17)), 8));
+
+  v20 = v7 ^ ((rotl(v18 + (v15 ^ 0x4F19BD83), 13) ^ rotl(v8 + (rotl(v15, 5) ^ 0x3DB4E50F), 9)) - 626627285);
+  v21 = _mm_srli_epi32(v10, 0x10u);
+  v22 = _mm_shuffle_epi32(v19, 78);
+  v23 = _mm_srli_epi32(v11, 0x10u);
+
+  v24 = v8 ^ ((rotl(v20 + (v18 ^ 0x9C0E5A37), 14) ^ rotl(v15 + (rotl(v18, 6) ^ 0xB5C28761), 10)) + 2027808484);
+  v25 = _mm_unpacklo_epi16(_mm_unpacklo_epi16(v21, v23), _mm_shuffle_epi32(_mm_unpacklo_epi16(v21, v23), 78));
+  v26 = _mm_unpacklo_epi16(_mm_srli_epi32(v12, 0x10u), _mm_srli_epi32(v13, 0x10u));
+
+  v27 = v15 ^ ((rotl(v24 + (v20 ^ 0x127BF6D1), 15) ^ rotl(v18 + (rotl(v20, 7) ^ 0xA76D94B), 11)) + 387276957);
+  v28 = _mm_unpacklo_epi16(_mm_srli_epi32(v10, 0x18u), _mm_srli_epi32(v11, 0x18u));
+  v29 = _mm_unpacklo_epi16(_mm_srli_epi32(v12, 0x18u), _mm_srli_epi32(v13, 0x18u));
+  v30 = _mm_shuffle_epi32(_mm_packus_epi16(_mm_and_si128(v25, v16),
+      _mm_and_si128(_mm_unpacklo_epi16(v26, _mm_shuffle_epi32(v26, 78)), v16)), 8);
+
+  v31 = v18 ^ ((rotl(v27 + (v24 ^ 0xDB65A402), 16) ^ rotl(v20 + (rotl(v24, 8) ^ 0xE28F41D5), 12)) - 1253254570);
+  v32 = _mm_shuffle_epi32(_mm_packus_epi16(_mm_and_si128(_mm_unpacklo_epi16(v28, _mm_shuffle_epi32(v28, 78)), v16),
+      _mm_and_si128(v16, _mm_unpacklo_epi16(v29, _mm_shuffle_epi32(v29, 78)))), 8);
+  v34 = _mm_unpacklo_epi8(v32, v30);
+  v33 = _mm_shuffle_epi32(v34, 78);
+  v35 = _mm_unpacklo_epi16(v33, v22);
+  v37 = _mm_unpacklo_epi16(v34, v19);
+
+  v36 = v20 ^ ((rotr(v31 + (v27 ^ 0x86F9C13B), 15) ^ rotl(v24 + (rotl(v27, 9) ^ 0x7523A6C9), 13)) + 1401181199);
+  v38 = v24 ^ ((rotr(v36 + (v31 ^ 0x29AD70E5), 14) ^ rotl(v27 + (rotl(v31, 10) ^ 0x4F19BD83), 14)) - 239350328);
+  v39 = v27 ^ ((rotr(v38 + (v36 ^ 0xF36C82A1), 13) ^ rotl(v31 + (rotl(v36, 11) ^ 0x9C0E5A37), 15)) - 1879881855);
+
+  v40 = ((rotr(v39 + (v38 ^ 0x58B104D7), 12) ^ rotl(v36 + (rotl(v38, 12) ^ 0x127BF6D1), 16)) + 774553914) ^ v31;
+  v41 = ((rotr(v40 + (v39 ^ 0xC74E96F2), 11) ^ rotr(v38 + (rotl(v39, 13) ^ 0xDB65A402), 15)) - 865977613) ^ v36;
+  v42 = ((rotr(v41 + (v40 ^ 0x6C9E7B12), 10) ^ rotr(v39 + (rotl(v40, 3) ^ 0x86F9C13B), 14)) + 1788458156) ^ v38;
+
+  v43 = _byteswap_ulong(_mm_cvtsi128_si32(v37)) ^ __ROL4__(_byteswap_ulong(_mm_cvtsi128_si32(v35)), 5);
+  v44 = 0;
+  if (v43 == (((__ROR4__(v42 + (v41 ^ 0x914D3FA9), 9) ^ __ROR4__(v40 + (__ROL4__(v41, 4) ^ 0x29AD70E5), 13)) + 147926629) ^ v39)) {
+    v46 = _mm_shuffle_epi32(v35, 78);
+    v47 = _mm_shuffle_epi32(v37, 78);
+    v48 = _byteswap_ulong(_mm_cvtsi128_si32(v47)) ^ __ROL4__(_byteswap_ulong(_mm_cvtsi128_si32(v46)), 13);
+
+    v49 = v40 ^ ((rotl(v43 + (v42 ^ 0x3DB4E50F), 11) ^ rotr(v41 + (rotl(v42, 5) ^ 0xF36C82A1), 12)) - 1492604898);
+    if (v48 == (((__ROL4__(v49 + (v43 ^ 0xB5C28761), 12) ^ __ROR4__(v42 + (__ROL4__(v43, 6) ^ 0x58B104D7), 11)) + 1161830871) ^ v41)) {
+      v50 = _byteswap_ulong(_mm_cvtsi128_si32(_mm_shuffle_epi32(v37, 229))) + __ROL4__(_byteswap_ulong(_mm_cvtsi128_si32(_mm_shuffle_epi32(v35, 229))), 9);
+      if (v50 == v49) {
+        v44 = rotr(v43 + (__ROL4__(v50, 7) ^ 0xC74E96F2), 10);
+        // comparison bit 0 or 1
+        LOBYTE(v44) = (((v44 ^ rotl(v48 + (v50 ^ 0xA76D94B), 13)) - 478700656) ^ v42) ==
+         _byteswap_ulong(_mm_cvtsi128_si32(_mm_shuffle_epi32(v47, 229))) + rotr(_byteswap_ulong(_mm_cvtsi128_si32(_mm_shuffle_epi32(v46, 229))), 15); 
+      }
+    }
+  }
+  return v44;
+```
+
+The above code is **not** straight from the decompiler, **but modified** by me afterwards, with similar portions grouped and ordering of some independent lines changed to understand and showcase this better.
+
+A quick search[^1] on the functions used led me to know they are **Intel Intrinsics**. Each of which performs a task like `_mm_loadl_epi64`[^2] loads a 64-bit integer from memory into the first portion of dst setting rest to 0.
+
+Figuring out the usage and output of the functions helped little as porting this mixing and checker logic to python proved difficult, without knowing how `sub_1600` mutated the variable (`si128`) it shared with `sub_1960`. 
+
+## Spotting known constants
+With some help recognizing the hash structure (the presence of padding) of the lines I skipped earlier in `sub_1960`, I observed: 
+- usage of numbers like `120`, `56`, `128` suggesting padding
+- `si128` and `v52` were being loaded by the intrinsics from `0x2200` and `0x2210`
+- looking at the bytes at `0x2200` and `0x2210` in IDA's hex view that
+
+<PostImage
+  src="/blog/bytes_at_22h.png"
+  width={1134}
+  height={78}
+  alt="Bytes identified as SHA-256's initial values in little endian"
+  caption="Bytes identified as SHA-256's initial values in little endian"
+/>
+
+<Note label="Little endian?">In **little endian** byte-ordering, the least significant byte is stored at the lower, starting address.</Note>
+
+A simple search[^3] on these bytes helped identify the possibility of `SHA-256`. We can match the first H of the SHA-256 IV, `0x6a09e667` as `67 e6 09 6a` above, in little endian ordering. To confirm which I looked for K-table values of standard `SHA-256` in the hex view.
+
+<PostImage
+  src="/blog/ktable_of_sha256.png"
+  width={1124}
+  height={548}
+  alt="Bytes identified as SHA-256's K-table in little endian"
+  caption="Bytes identified as SHA-256's K-table in little endian"
+/>
+
+Which matched **all 64 constants**[^4] from `0x2220` to `0x231F`, possibility arose that it could be just standard `SHA-256` without any modification, and `sub_1600` that proved difficult to understand is probably this hash function.
+
+## Progress and difficulties
+We have figured out quite a few important details: 
+- parsing of serial and its comparison in `sub_1960` against the `username` (confirmed)
+- `sub_1600` is probably this hash function and the given strings in addition with the username is first being hashed using the standard SHA-256 (likely)
+- how the intrinsics are being used in the mixing rounds on the serial (confirmed)
+- final comparison on line `63-64` (confirmed)
+
+We arrive at a plan and the reason why I am stopping here for now. Figuring this much out, while this just being my 3rd instance of cracking a binary is quite a moment. Though porting this checker to python is a really huge and difficult task. 
+
+While also trying to understand what the hash function is doing and how it relates to the mixing and comparison we do later has proved very difficult for me, due to a combination of lack of my previous experience doing this and relative jump from difficulty-2 crackmes.
+
+## What I learned, what I face now
+I learned a lot doing this: from how to identify different hash functions, to these intrinsics, better usage of decompiler and disassembler being a few that I find are worth mentioning. 
+
+As for why not dynamic analysis: running an ELF executable for GNU/Linux on macOS, requires docker for me, which becomes a problem when I want to run a debugger like gdb or lldb on it. And because that is difficult I have not figured out a way to do it easily.
+
+The plan going further from what I have thought over is: porting the checker to python, comparing with actual, and reversing the mixing done after the hash. I'm aiming for the 2nd part of this in about two weeks.
+
+[^1]: Reverse Engineering Exchange's [old answer](https://reverseengineering.stackexchange.com/questions/12976/hex-rays-strange-functions-rol4-and-ror4)
+[^2]: Official Intrinsics [Guide](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html)
+[^3]: Secure Hash Standard §5.3.3, [FIPS 180-4](https://csrc.nist.gov/files/pubs/fips/180-4/final/docs/fips180-4.pdf)
+[^4]: Secure Hash Standard §4.2.2, [FIPS 180-4](https://csrc.nist.gov/files/pubs/fips/180-4/final/docs/fips180-4.pdf)
