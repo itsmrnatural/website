@@ -13,16 +13,18 @@ const MobileSheet = dynamic(() => import("./MobileSheet"), { ssr: false });
  * Menu button for screens below `md`; opens the full-screen sheet of large text links.
  * The sheet closes when a link is chosen, on Escape, or when the window grows to `md`.
  */
-export default function MobileNav({ activeHref }) {
+export default function MobileNav() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [warm, setWarm] = useState(false);
-  const current = activeHref ?? router.pathname;
+  const current = router.pathname;
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");
     const onChange = (event) => {
-      if (event.matches) setOpen(false);
+      if (event.matches) {
+        setOpen(false);
+      }
     };
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);

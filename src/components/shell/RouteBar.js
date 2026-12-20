@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import Router from "next/router";
 
-/** The bar itself, positioned by the parent. /kit renders it at a fixed progress. */
-export function RouteBarView({ progress, visible }) {
+/** The bar itself, positioned by the parent. */
+function RouteBarView({ progress, visible }) {
   return (
     <div
       className={`h-full origin-left bg-accent transition-[transform,opacity] duration-slow ease-out-quart ${
@@ -34,7 +34,9 @@ export default function RouteBar() {
     };
 
     const start = (_url, { shallow } = {}) => {
-      if (shallow) return;
+      if (shallow) {
+        return;
+      }
       clearTimers();
       timers.current.delay = setTimeout(() => {
         shown.current = true;
@@ -49,7 +51,9 @@ export default function RouteBar() {
 
     const finish = () => {
       clearTimers();
-      if (!shown.current) return;
+      if (!shown.current) {
+        return;
+      }
       shown.current = false;
       setProgress(1);
       timers.current.hide = setTimeout(() => setVisible(false), 200);

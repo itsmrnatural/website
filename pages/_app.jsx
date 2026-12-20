@@ -27,14 +27,9 @@ function MyApp({ Component, pageProps }) {
       {/* Referencing the font variables here is what makes Next include the @font-face CSS
           in the page bundle. _document.jsx also puts the classes on <html> for portaled UI. */}
       <div className={fontVariables}>
-        {/* A page can opt out of the shell with `Page.getLayout = (page) => page` (used by /kit). */}
-        {Component.getLayout ? (
-          Component.getLayout(<Component {...pageProps} />)
-        ) : (
-          <Shell>
-            <Component {...pageProps} />
-          </Shell>
-        )}
+        <Shell>
+          <Component {...pageProps} />
+        </Shell>
       </div>
     </ThemeProvider>
   );

@@ -18,10 +18,10 @@ const useHydrated = () =>
   );
 
 /**
- * Presentational two-option control, also used by /kit to show both states.
+ * Presentational two-option control.
  * Labels are visible from `sm` up and remain the accessible names on narrow screens.
  */
-export function ThemeToggleView({ theme, onSelect }) {
+function ThemeToggleView({ theme, onSelect }) {
   return (
     <div
       role="group"
@@ -60,7 +60,9 @@ export default function ThemeToggle() {
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
   const handleSelect = (next) => {
-    if (next === theme) return;
+    if (next === theme) {
+      return;
+    }
     setTheme(next);
     if (next === "dark") {
       setCheers(true);

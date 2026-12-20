@@ -437,6 +437,7 @@ emoji/illustration, fix the Link, offer real exits to Home, Projects and Blog.
 
 ### Working notes
 
+- `/kit`, the design-system review page, was removed before launch so it is not public.
 - Baseline screenshots live in `.redesign/baseline/` (untracked).
 - The work is merged on `main`; `pre-redesign` is the original rollback point and `phase3-done`
   marks the start of the Phase 4 pass.

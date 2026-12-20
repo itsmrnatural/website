@@ -32,10 +32,10 @@ function Dot({ live }) {
 }
 
 /**
- * Presentational Now line, used by /kit to show every state without the network.
- * The row is always one line tall, so nothing moves when the live data arrives.
+ * Presentational Now line. The row is always one line tall, so nothing moves when the
+ * live data arrives.
  */
-export function NowLineView({ presence }) {
+function NowLineView({ presence }) {
   const row = "flex h-6 min-w-0 items-center gap-2 font-mono text-meta text-ink-muted";
 
   if (presence.status === "loading") {
