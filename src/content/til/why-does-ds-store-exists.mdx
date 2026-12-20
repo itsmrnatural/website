@@ -1,0 +1,17 @@
+---
+title: "Why does .DS_Store litter all my directories?"
+date: "2026-12-13"
+tags: ["macos", "git"]
+---
+
+The `.DS_Store` file keeps littering my directories, bothering git history, and reappearing each time I delete it. I knew Finder was creating it, but today I finally dug into why.
+
+It's where Finder keeps per-folder view information: the size and position of icons, the sorting and grouping criteria.
+
+Other systems handle the same problem differently:
+
+- **Windows:** File Explorer keeps these view settings in the registry. (and `desktop.ini` is for custom icons and names only.)
+- **KDE:** Dolphin has traditionally used a `.directory` file in each folder.
+- **GNOME:** Files app has everything in one central metadata store inside `~/.local/share/gvfs-metadata`.
+
+A single directory keeps folders clean, but the settings don't carry over with the folder when you move it to another computer.
