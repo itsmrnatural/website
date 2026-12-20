@@ -36,19 +36,22 @@ function applyTheme(theme) {
   listeners.forEach((notify) => notify());
 }
 
+function onSystemChange() {
+  if (!storedTheme()) {
+    applyTheme(systemTheme());
+  }
+}
+
+function onStorage(event) {
+  if (event.key === STORAGE_KEY || event.key === null) {
+    applyTheme(storedTheme() ?? systemTheme());
+  }
+}
+
 function subscribe(onChange) {
   listeners.add(onChange);
 
   const media = window.matchMedia("(prefers-color-scheme: dark)");
-  const onSystemChange = () => {
-    if (!storedTheme()) applyTheme(systemTheme());
-  };
-  const onStorage = (event) => {
-    if (event.key === STORAGE_KEY || event.key === null) {
-      applyTheme(storedTheme() ?? systemTheme());
-    }
-  };
-
   media.addEventListener("change", onSystemChange);
   window.addEventListener("storage", onStorage);
 
@@ -63,7 +66,9 @@ export function ThemeProvider({ children }) {
   const theme = useSyncExternalStore(subscribe, readTheme, readServerTheme);
 
   const setTheme = useCallback((next) => {
-    if (next !== "light" && next !== "dark") return;
+    if (next !== "light" && next !== "dark") {
+      return;
+    }
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
