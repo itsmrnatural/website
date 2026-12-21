@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react";
 import NowLine from "@components/NowLine";
 import Seo from "@components/Seo";
-import { Icon, Ledger, LedgerRow, Meta, Page, Reveal, Section } from "@components/ui";
+import { Icon, Ledger, LedgerRow, Page, Reveal, Section } from "@components/ui";
 import { featured, repoUrl } from "@config/featured";
 import { formatPostDate, getAllPosts } from "@lib/mdx";
 
@@ -56,16 +56,11 @@ export default function Home({ latestPost }) {
 
       <Reveal>
         <Page>
-          {/* Eyebrow, heading and intro as one block, with the Now line under it. */}
+          {/* Heading and intro as one block, with the Now line under it. */}
           <div className="flex min-w-0 flex-col gap-4">
-            <header className="space-y-4">
-              <Meta className="text-trim-top uppercase tracking-wider">
-                Student · Programmer · Coffee addict
-              </Meta>
-              <h1 className="text-display font-bold tracking-tight text-ink">
-                Hey, I&apos;m Dhananjay
-              </h1>
-            </header>
+            <h1 className="text-display font-bold tracking-tight text-ink">
+              Hey, I&apos;m Dhananjay
+            </h1>
             <p className="max-w-measure text-lead text-ink-muted">{intro}</p>
             <NowLine />
           </div>
