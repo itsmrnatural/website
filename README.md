@@ -5,12 +5,12 @@
 [![GitHub Issues](https://img.shields.io/github/issues/itsmrnatural/website?label=Issues&style=flat-square)](https://github.com/itsmrnatural/website/issues)
 [![GitHub Pull Requests](https://img.shields.io/github/issues-pr/itsmrnatural/website?label=Pull%20Requests&style=flat-square)](https://github.com/itsmrnatural/website/pulls)
 
-Welcome to my personal website! This is a simple and elegant portfolio site that you can use to showcase your work, skills, and interests. The website is built using React and Tailwind CSS, and is fully customizable to suit your needs.
+This is my personal site: a place for my projects, blog posts, and notes. I built it with Next.js and Tailwind CSS, and it runs on Vercel.
 
 ## License
 
-This project is licensed under the [ISC License](/LICENSE). Feel free to use, modify, and distribute the code as you see fit.
+The code is under the [ISC License](/LICENSE). Use it, change it, and share it however you like.
 
 ## Contact
 
-Feel free to reach out to me at [itsmrnatural[at]duck[dot]com](mailto:itsmrnatural@duck.com).
+If you want to get in touch, email me at [itsmrnatural[at]duck[dot]com](mailto:itsmrnatural@duck.com).
