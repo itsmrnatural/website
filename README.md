@@ -7,10 +7,6 @@
 
 Welcome to my personal website! This is a simple and elegant portfolio site that you can use to showcase your work, skills, and interests. The website is built using React and Tailwind CSS, and is fully customizable to suit your needs.
 
-## Acknowledgements
-
-Special thanks to [umutxyp](https://github.com/umutxyp) for providing the initial source code and inspiration for this project.
-
 ## License
 
 This project is licensed under the [ISC License](/LICENSE). Feel free to use, modify, and distribute the code as you see fit.
